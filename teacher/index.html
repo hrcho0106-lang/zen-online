@@ -502,7 +502,9 @@ const sid = (cls,name)=>'s-'+hex(cls.trim()+'|'+name.trim()).slice(0,180);
 
 /* 효과음 (WebAudio로 직접 합성) */
 let AC=null;
-function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch{}return AC}
+/* 선생님 화면에서는 효과음 없이 (팝 애니메이션만) */
+let TEACHER_QUIET=false;const sfxOff=()=>APP_KIND==='teacher'||TEACHER_QUIET;
+function ac(){if(sfxOff())return null;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch{}return AC}
 function tone(f,t0,dur,type='sine',vol=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;const t=a.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 /* 뿅! 하고 올라가는 소리 */
 function sweep(f1,f2,dur,type='sine',vol=.15){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;const t=a.currentTime;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur+.05);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.08)}
@@ -519,7 +521,7 @@ const sfx={
     if(S.rec&&S.curStep){STREAK++;const ex=STREAK>=3;praise(ex);
       if(ex){[784,988,1175,1568,2093].forEach((f,i)=>tone(f,i*.07,.2,'triangle',.15));return}}
     tone(784,0,.12,'triangle');tone(1047,.1,.14,'triangle');tone(1568,.2,.25,'sine',.14)},
-  bad(){buddyReact(false);STREAK=0;tone(300,0,.12,'sawtooth',.06);tone(240,.12,.14,'square',.07);tone(170,.26,.32,'square',.07)},
+  bad(){buddyReact(false);STREAK=0},  /* 틀렸을 때 '삐익' 소리는 뺐어요 (화면 반응만) */
   tap(){const t=Date.now();if(t-(sfx._t||0)<120)return;sfx._t=t;const k=[0,2,4,7][Math.floor(Math.random()*4)];const r=Math.pow(2,k/12);sweep(320*r,980*r,.09,'sine',.16);tone(1500*r,.07,.06,'triangle',.05)},
   win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.11,.18,'triangle',.15))},
   magic(){[880,1175,1568,2093].forEach((f,i)=>tone(f,i*.06,.2,'sine',.1))},
@@ -953,7 +955,7 @@ function speakBtn(text){return h('button',{class:'speak',onclick:()=>say(text),'
    로그인
    ========================================================= */
 /* 첫 화면: 파닉스 / 리딩 고르기 */
-async function viewLogin(){S.curStep=null;S.curUnit=null;
+async function viewLogin(){S.curStep=null;TEACHER_QUIET=false;S.curUnit=null;
   await Store.books();await Store.roster();
   const lastApp=ls.get('lastApp');
   const big=(app,title,sub,char,cls)=>h('button',{class:'btn appbtn '+cls+(lastApp===app?' flash':''),'data-app':app,onclick:()=>{ac();sfx.tap();ls.set('lastApp',app);viewLoginClass(app)}},
@@ -1714,7 +1716,7 @@ function cornerMake(){
 /* =========================================================
    선생님 화면
    ========================================================= */
-async function teacherGate(){
+async function teacherGate(){TEACHER_QUIET=true;
   TEACHER=null; // 선생님 화면은 언제나 비밀번호를 넣어야 들어가요
   const pin=h('input',{type:'password',id:'pin',placeholder:'원장님 또는 선생님 비밀번호'});
   pin.addEventListener('keydown',e=>{if(e.key==='Enter')pin.parentNode.querySelector('.btn.primary').click()});
@@ -1722,7 +1724,7 @@ async function teacherGate(){
     h('button',{class:'btn primary',onclick:async()=>{const who=await Store.auth(pin.value);if(who){TEACHER=who;sfx.good();viewTeacher()}else{sfx.bad();toast('비밀번호가 달라요')}}},'들어가기'),
     APP_KIND==='teacher'?h('div',{class:'muted small'},'선생님용 앱이에요. 학생은 학생용 앱으로 들어가요.'):h('button',{class:'btn ghost sm',onclick:viewLogin},'← 돌아가기'))));
 }
-async function viewTeacher(){S.curStep=null;
+async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
   S.rec=null;await Store.settings();await Store.books();await Store.unlocks();
   const isDir=!TEACHER||TEACHER.role==='director';const myCls=c=>isDir||(TEACHER.classes||[]).includes('*')||(TEACHER.classes||[]).includes(c);
   const body=h('div',{class:'stack'},h('div',{class:'muted'},'불러오는 중…'));
