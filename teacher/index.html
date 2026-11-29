@@ -659,7 +659,11 @@ const Store={
     const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code:ls.get('acode')||'',pw:sessionStorage.getItem('tpw')||'',...(extra||{})})});
     const j=await r.json();if(!j.ok){const e=new Error(j.err||'fail');e.code=j.err;throw e}return j;
   },
-  async ping(){ // 명단·설정 받아 오기 (실패하면 지난번 것)
+  _pingP:null,_pingT:0,
+  ping(maxAge=30000){ // 같은 내용을 여러 번 묻지 않도록: maxAge 안에 받은 것은 다시 쓰고, 받는 중이면 그걸 기다려요
+    if(this._pingP&&Date.now()-this._pingT<maxAge)return this._pingP;
+    this._pingT=Date.now();this._pingP=this._ping();this._pingP.then(ok=>{if(!ok)this._pingT=0});return this._pingP},
+  async _ping(){ // 명단·설정 받아 오기 (실패하면 지난번 것)
     try{const j=await this.api('ping');this.cache={roster:j.roster,settings:j.settings,books:j.books||[],unlocks:j.unlocks||{}};ls.set('sheetCache',this.cache);return true}
     catch(e){this.cache=this.cache||ls.get('sheetCache')||{roster:{list:[],students:{},modes:{}},settings:{},books:[],unlocks:{}};if(e.code==='code'){ls.del('acode');throw e}return false}
   },
@@ -681,23 +685,25 @@ const Store={
     rec.updated=new Date().toISOString();
     ls.set('rec:'+rec.id,rec);
     const idx=ls.get('rec:index')||[];if(!idx.includes(rec.id)){idx.push(rec.id);ls.set('rec:index',idx)}
-    try{
-      if(this.mode==='db'&&!this.dbFailed){await this.db.doc('progress/'+rec.id).set(rec)}
-      else if(this.mode==='sheet'){await this.api('save',{rec});ls.set('pending',(ls.get('pending')||[]).filter(x=>x!==rec.id));this.flush()}
+    // 화면은 기다리지 않아요: 이 기기에 먼저 저장하고, 서버로는 뒤에서 차례대로 보내요
+    if(this.mode==='sheet'){const pd=ls.get('pending')||[];if(!pd.includes(rec.id)){pd.push(rec.id);ls.set('pending',pd)}}
+    const snap=JSON.parse(JSON.stringify(rec));
+    this._q=(this._q||Promise.resolve()).then(async()=>{try{
+      if(this.mode==='db'&&!this.dbFailed){await this.db.doc('progress/'+snap.id).set(snap)}
+      else if(this.mode==='sheet'){await this.api('save',{rec:snap});const cur=ls.get('rec:'+snap.id);if(!cur||cur.updated===snap.updated)ls.set('pending',(ls.get('pending')||[]).filter(x=>x!==snap.id));this._all=null;if((ls.get('pending')||[]).length)this.flush()}
     }catch(e){
       if(this.mode==='db'){this.dbFailed=true;toast('기록을 이 기기에만 저장했어요')}
-      if(this.mode==='sheet'){const pd=ls.get('pending')||[];if(!pd.includes(rec.id)){pd.push(rec.id);ls.set('pending',pd)}}
-    }
+    }});
   },
   async all(){
     await this.init();
     try{
       if(this.mode==='db'){const q=await this.db.collection('progress').get();return q.docs.map(d=>d.data())}
-      if(this.mode==='sheet'){await this.flush();return (await this.api('all')).recs}
+      if(this.mode==='sheet'){if(this._all&&Date.now()-this._allT<30000)return this._all;await this.flush();const recs=(await this.api('all')).recs;this._all=recs;this._allT=Date.now();return recs}
     }catch(e){if(this.mode==='sheet')toast('구글 시트에서 기록을 못 가져왔어요. 이 기기 기록만 보여요')}
     return (ls.get('rec:index')||[]).map(id=>ls.get('rec:'+id)).filter(Boolean);
   },
-  async remove(id){
+  async remove(id){this._all=null;
     ls.del('rec:'+id);ls.set('rec:index',(ls.get('rec:index')||[]).filter(x=>x!==id));
     try{if(this.mode==='db')await this.db.doc('progress/'+id).delete();if(this.mode==='sheet')await this.api('remove',{id})}catch{}
   },
@@ -731,10 +737,10 @@ const Store={
     try{if(this.mode==='db')await this.db.doc('rbooks/'+id).delete();if(this.mode==='sheet'){await this.api('removeBook',{id});if(this.cache)this.cache.books=RBOOKS}}catch{toast('구글 시트에서 지우지 못했어요')}},
   async unlocks(){await this.init();let o=null;
     try{if(this.mode==='db'){const s=await this.db.doc('settings/unlocks').get();if(s.exists)o=s.data()}
-        if(this.mode==='sheet'){await this.ping();o=this.cache.unlocks}}catch{}
+        if(this.mode==='sheet'){await this.ping(3000);o=this.cache.unlocks}}catch{} // 재시험 열림은 바로 보여야 해서 3초까지만 재사용
     UNLOCKS=o||ls.get('unlocks')||{};return UNLOCKS},
   async setUnlock(id,unit){const k=id+'|'+unit;UNLOCKS={...UNLOCKS,[k]:new Date().toISOString()};ls.set('unlocks',UNLOCKS);
-    try{if(this.mode==='db')await this.db.doc('settings/unlocks').set(UNLOCKS);if(this.mode==='sheet'){const j=await this.api('setUnlock',{id,unit});UNLOCKS=j.unlocks||UNLOCKS}}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
+    try{if(this.mode==='db')await this.db.doc('settings/unlocks').set(UNLOCKS);if(this.mode==='sheet'){const j=await this.api('setUnlock',{id,unit});UNLOCKS=j.unlocks||UNLOCKS;if(this.cache)this.cache.unlocks=UNLOCKS}}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
   /* 선생님 로그인: 원장님(전체 반) / 담당 선생님(맡은 반) */
   async auth(pw){
     if(this.mode==='sheet'){sessionStorage.setItem('tpw',pw);try{const j=await this.api('checkPw');return{role:j.role,name:j.name,classes:j.classes||[]}}catch(e){sessionStorage.removeItem('tpw');return null}}
@@ -1717,7 +1723,8 @@ function cornerMake(){
 /* =========================================================
    선생님 화면
    ========================================================= */
-async function teacherGate(){TEACHER_QUIET=true;
+async function teacherGate(){TEACHER_QUIET=true;Store.init().then(()=>Store.ping()).catch(()=>{}); // 비밀번호 치는 동안 미리 받아 두기
+
   TEACHER=null; // 선생님 화면은 언제나 비밀번호를 넣어야 들어가요
   const pin=h('input',{type:'password',id:'pin',placeholder:'원장님 또는 선생님 비밀번호'});
   pin.addEventListener('keydown',e=>{if(e.key==='Enter')pin.parentNode.querySelector('.btn.primary').click()});
@@ -1726,13 +1733,14 @@ async function teacherGate(){TEACHER_QUIET=true;
     APP_KIND==='teacher'?h('div',{class:'muted small'},'선생님용 앱이에요. 학생은 학생용 앱으로 들어가요.'):h('button',{class:'btn ghost sm',onclick:viewLogin},'← 돌아가기'))));
 }
 async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
-  S.rec=null;await Store.settings();await Store.books();await Store.unlocks();
+  S.rec=null;if(viewTeacher.fresh){viewTeacher.fresh=false;Store._all=null;Store._pingT=0;if(Store.mode==='sheet'){try{await Store.api('syncClinic')}catch{}}} // 새로고침: 클리닉 시트 명단도 바로 다시 읽어요
+  const [,,,RO0,ALL0]=await Promise.all([Store.settings(),Store.books(),Store.unlocks(),Store.roster(),Store.all()]); // 한꺼번에 받아요 (하나씩 기다리지 않게)
   const isDir=!TEACHER||TEACHER.role==='director';const myCls=c=>isDir||(TEACHER.classes||[]).includes('*')||(TEACHER.classes||[]).includes(c);
   const body=h('div',{class:'stack'},h('div',{class:'muted'},'불러오는 중…'));
   const where={db:'모든 기기의 기록 (아티팩트 저장소)',sheet:'구글 시트에 모인 기록',local:'이 기기에 저장된 기록만'};
   screen(null,h('div',{class:'panel',style:'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap'},h('div',{},h('div',{class:'muted'},isDir?'원장님 · 전체 반':`${TEACHER.name} 선생님 · ${(TEACHER.classes||[]).includes('*')?'모든 반':'맡은 반'}`),h('div',{},where[Store.mode]||'')),h('div',{class:'muted'},'리딩 통과 점수 ',h('b',{style:'color:var(--ink)'},readPass()+'점'))),body);
-  const recs=(await Store.all()).filter(r=>r&&r.cls&&myCls(r.cls));
-  const classes=[...new Set([...(await Store.classes()),...recs.map(r=>r.cls)])].filter(myCls).sort();
+  const recs=ALL0.filter(r=>r&&r.cls&&myCls(r.cls));
+  const classes=[...new Set([...RO0.list,...recs.map(r=>r.cls)])].filter(myCls).sort();
   let curCls=ls.get('t:cls');if(!classes.includes(curCls))curCls=classes[0];let curBook=ls.get('t:book')||'b1';
   const tabs=h('div',{class:'tabs'}),btabs=h('div',{class:'tabs'}),table=h('div',{class:'tblwrap'}),detail=h('div',{style:'scroll-margin-top:80px'});
   let pMode=ls.get('t:pmode')||'day',pAnchor=today();
@@ -1914,7 +1922,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
     else if(sub==='period'){drawPeriod();recBox.replaceChildren(ptabs,pnav,pcards,ptable,h('p',{class:'small muted',style:'margin:0'},'이름을 누르면 그 학생의 날짜별 기록이 나와요. 흐린 줄은 이 기간에 접속하지 않은 학생이에요.'),ptests)}
     else{draw();recBox.replaceChildren(btabs,table)}
   };
-  const paneRec=h('div',{class:'stack'},h('div',{class:'panel stack'},h('div',{class:'toolbar'},clsSel,subBtns,extra,h('span',{class:'spacer'}),h('button',{class:'btn sm',onclick:viewTeacher},'새로고침')),recBox),detail);
+  const paneRec=h('div',{class:'stack'},h('div',{class:'panel stack'},h('div',{class:'toolbar'},clsSel,subBtns,extra,h('span',{class:'spacer'}),h('button',{class:'btn sm',onclick:()=>{viewTeacher.fresh=true;viewTeacher()}},'새로고침')),recBox),detail);
   const paneBooks=()=>h('div',{class:'panel stack'},h('h2',{},'리딩 교재'),
     RBOOKS.length?h('div',{class:'tblwrap'},h('table',{},h('thead',{},h('tr',{},h('th',{},'교재'),h('th',{},'단원 수'),h('th',{},'단어 수'))),h('tbody',{},...RBOOKS.map(b=>h('tr',{},h('td',{},b.title),h('td',{},String((b.units||[]).length)),h('td',{},String((b.units||[]).reduce((a,u)=>a+(u.words||[]).length,0)))))))):h('div',{class:'muted'},'아직 리딩 교재가 없어요.'),
     h('button',{class:'btn primary',style:'align-self:flex-start',onclick:viewBooks},'교재 · 본문 · 음원 넣기 / 고치기'),
