@@ -1919,11 +1919,11 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
           const list=[],students={};
           clsEdit.value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{const k=l.indexOf(':');const c=(k<0?l:l.slice(0,k)).trim();if(!c)return;
             if(!list.includes(c))list.push(c);students[c]=[...new Set([...(students[c]||[]),...(k<0?[]:l.slice(k+1).split(/[,，]/).map(x=>x.trim()).filter(Boolean))])]});
-          if(canAll){await Store.setRoster(list,students,RO.modes);toast(`반 ${list.length}개, 학생 ${Object.values(students).reduce((a,x)=>a+x.length,0)}명을 저장했어요`);return}
+          if(canAll){await Store.setRoster(list,students,RO.modes);RO.list=list;RO.students=students;pane.replaceChildren(paneClass());toast(`반 ${list.length}개, 학생 ${Object.values(students).reduce((a,x)=>a+x.length,0)}명을 저장했어요`);return}
           const bad=list.filter(c=>!editCls.includes(c));if(bad.length){toast(`${bad.join(', ')} 반은 고칠 수 없어요. 맡은 반만 고쳐요`);return}
           const st={...RO.students};editCls.forEach(c=>{if(list.includes(c))st[c]=students[c]});RO.students=st;
           await Store.setRoster(RO.list,st,RO.modes);toast('맡은 반 명단을 저장했어요')}},'명단 저장')),
-      classModePanel(RO,editCls),
+      classModePanel(RO,canAll?RO.list:editCls),
       isDir?teacherPanel(classes):h('div',{class:'panel muted small'},'선생님 계정(비밀번호)은 원장님만 만들고 고칠 수 있어요.'));
   const panePrint=()=>h('div',{class:'panel stack'},h('h2',{},'종이 단어시험'),h('p',{class:'muted',style:'margin:0'},'한 과만 골라도 되고, 여러 과를 체크하면 합쳐서 A4 시험지 한 장(답지 포함)으로 만들어요.'),
       h('button',{class:'btn primary',style:'align-self:flex-start',onclick:viewRPrint},'📄 리딩 단어 시험지'),
@@ -2467,7 +2467,7 @@ function classModePanel(RO,vis){
     sel.onchange=()=>{modes[c]={app:'reading',book:sel.value}};
     return h('div',{class:'rbox'},h('b',{style:'font-weight:400;font-size:18px'},c),
       h('div',{class:'tabs'},h('button',{class:'tab'+(m.app!=='reading'?' on':''),onclick:()=>{modes[c]={app:'phonics'};draw()}},'파닉스'),h('button',{class:'tab'+(m.app==='reading'?' on':''),'data-r':c,onclick:()=>{modes[c]={app:'reading',book:m.book||RBOOKS[0]?.id||''};draw()}},'리딩')),
-      m.app==='reading'?sel:h('span',{class:'small muted'},'Sounds Great 1~5권'))}):[h('div',{class:'muted'},'아래 "반 · 학생 명단"에 반을 먼저 넣어 주세요.')]));
+      m.app==='reading'?sel:h('span',{class:'small muted'},'Sounds Great 1~5권'))}):[h('div',{class:'muted'},'위 "반 · 학생 명단"에 반을 먼저 넣고 저장해 주세요.')]));
   draw();
   return h('div',{class:'panel stack'},h('h2',{},'반마다 파닉스 · 리딩 정하기'),h('p',{class:'muted small',style:'margin:0'},'아이가 반을 누르면 그 반에 정한 것만 보여요. 리딩 반은 교재도 골라 주세요.'),box,
     h('button',{class:'btn sm',style:'align-self:flex-start',onclick:async()=>{
