@@ -1819,7 +1819,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
   const PEND={};const bookMode=t=>{const x=String(t||'').toLowerCase().replace(/\s/g,'');if(!x)return null;
     if(/sounds|파닉스|soundsgreat/.test(x)){const n=(x.match(/(\d)권?$/)||x.match(/(\d)/)||[])[1];return BOOKS.some(b=>b.id==='b'+n)?{app:'phonics',book:'b'+n}:{app:'phonics'}}
     const rb=RBOOKS.find(b=>x.includes(String(b.id).toLowerCase())||x.includes(String(b.title).toLowerCase().replace(/\s/g,'')));if(rb)return{app:'reading',book:rb.id};
-    if(/논픽션|nonfiction/.test(x)&&/100-?2|1002/.test(x))return{app:'reading',book:'bricks100nf2'};
+    {const m=/논픽션|nonfiction/.test(x)&&x.match(/(\d{3})-?(\d)/);if(m)return{app:'reading',book:`bricks${m[1]}nf${m[2]}`}}
     return{app:'reading'}};
   const mergeRoster=pairs=>{const lines=clsEdit.value.split('\n').map(l=>l.trim()).filter(Boolean);const order=[],m={};
     lines.forEach(l=>{const k=l.indexOf(':');const c=(k<0?l:l.slice(0,k)).trim();if(!c)return;if(!m[c]){m[c]=[];order.push(c)}if(k>=0)l.slice(k+1).split(/[,，]/).map(x=>x.trim()).filter(Boolean).forEach(x=>m[c].includes(x)||m[c].push(x))});
