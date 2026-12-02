@@ -1000,7 +1000,7 @@ async function viewLogin(){S.curStep=null;TEACHER_QUIET=false;S.phBook=null;S.cu
 async function viewLoginClass(appKind){
   S.curStep=null;setTheme(appKind==='phonics'?'ph':'rd');const APPN={phonics:'파닉스',reading:'리딩',voca:'보카'};
   const last=ls.get('lastLogin')||{};
-  const R0=await Store.roster();const classes=R0.list.filter(c=>(classMode(c).app||'phonics')===appKind);const students=R0.students;
+  const R0=await Store.roster();const classes=R0.list.filter(c=>(classMode(c).app||'phonics')===appKind||(appKind==='voca'&&hasVAdd(c)));const students=R0.students;
   const go=async(cls,name)=>{
     ac();cls=(cls||'').trim();name=(name||'').trim();
     if(!cls||!name){sfx.bad();toast('반과 이름을 모두 넣어 주세요');return}
@@ -1009,7 +1009,7 @@ async function viewLoginClass(appKind){
     await Store.settings();
     S.rec=(await Store.load(id))||{id,cls,name,units:{},corner:{}};
     S.rec.cls=cls;S.rec.name=name;S.rec.corner=S.rec.corner||{};addLog({login:1});Store.save(S.rec);
-    if(classMode(cls).app==='reading'){await Store.unlocks();viewReadHome()}else if(classMode(cls).app==='voca')viewVocaHome();else viewHome();
+    S.appKind=appKind;if(appKind==='voca')viewVocaHome();else if(classMode(cls).app==='reading'){await Store.unlocks();viewReadHome()}else viewHome();
   };
   /* 반 · 이름은 선생님이 정해 둔 목록에서 드롭다운으로 골라요 */
   const namePart=h('div',{class:'stack'});
@@ -1805,7 +1805,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
     tabs.replaceChildren(...classes.map(c=>h('button',{class:'tab'+(c===curCls?' on':''),onclick:()=>{curCls=c;ls.set('t:cls',c);draw()}},c)));
     btabs.replaceChildren(...BOOKS.map(b=>h('button',{class:'tab'+(b.id===curBook?' on':''),onclick:()=>{curBook=b.id;ls.set('t:book',b.id);draw()}},b.title)));
     const book=BOOKS.find(b=>b.id===curBook);const rows=recs.filter(r=>r.cls===curCls).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-    const cm=classMode(curCls);btabs.style.display=cm.app==='reading'||cm.app==='voca'?'none':'';
+    const cm=tView(curCls);btabs.style.display=cm.app==='reading'||cm.app==='voca'?'none':'';
     const pill=v=>v<0?h('span',{class:'pill n'},'-'):h('span',{class:'pill '+(v>=PASS_TEST?'g':v>=60?'y':'r')},v);
     if(cm.app==='voca'&&rows.length){const vb=VBOOKS.find(b=>b.id===cm.book);const ds=vb?[...new Set(VUNITS.filter(u=>u.vbook===vb&&rows.some(r=>r.units?.[u.id])).map(u=>u.n))].sort((a,b)=>a-b):[];
       if(!ds.length){table.replaceChildren(h('div',{style:'padding:16px',class:'muted'},'이 반은 아직 보카 기록이 없어요.'));return}
@@ -1858,10 +1858,13 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
   /* 교재 칸 → 반 설정: 'Sounds Great 5권' → 파닉스 5권, '논픽션 100-2' → 리딩 교재 */
   const PEND={};const bookMode=t=>{const x=String(t||'').toLowerCase().replace(/\s/g,'');if(!x)return null;
     if(/sounds|파닉스|soundsgreat/.test(x)){const n=(x.match(/(\d)권?$/)||x.match(/(\d)/)||[])[1];return BOOKS.some(b=>b.id==='b'+n)?{app:'phonics',book:'b'+n}:{app:'phonics'}}
-    {const vb=VBOOKS.find(b=>x.includes(String(b.title).toLowerCase().replace(/\s/g,'')));if(vb)return{app:'voca',book:vb.id};if(/voca|보카|능률/.test(x))return{app:'voca'}}
-    const rb=RBOOKS.find(b=>x.includes(String(b.id).toLowerCase())||x.includes(String(b.title).toLowerCase().replace(/\s/g,'')));if(rb)return{app:'reading',book:rb.id};
-    {const m=/논픽션|nonfiction/.test(x)&&x.match(/(\d{3})-?(\d)/);if(m)return{app:'reading',book:`bricks${m[1]}nf${m[2]}`}}
-    return{app:'reading'}};
+    /* 교재 칸에 리딩 교재와 보카가 같이 있으면 (예: "논픽션 170-1, 보카") 리딩 반 + 보카도 같이 */
+    const vb=VBOOKS.find(b=>x.includes(String(b.title).toLowerCase().replace(/\s/g,'')));const hasV=!!vb||/voca|보카|능률/.test(x);
+    let rd=null;{const rb=RBOOKS.find(b=>x.includes(String(b.id).toLowerCase())||x.includes(String(b.title).toLowerCase().replace(/\s/g,'')));if(rb)rd={app:'reading',book:rb.id};
+      else{const m=/논픽션|nonfiction/.test(x)&&x.match(/(\d{3})-?(\d)/);if(m)rd={app:'reading',book:`bricks${m[1]}nf${m[2]}`}}}
+    if(hasV&&rd)return{...rd,voca:{book:(vb||VBOOKS[0])?.id||''}};
+    if(hasV)return vb?{app:'voca',book:vb.id}:{app:'voca'};
+    return rd||{app:'reading'}};
   const mergeRoster=pairs=>{const lines=clsEdit.value.split('\n').map(l=>l.trim()).filter(Boolean);const order=[],m={};
     lines.forEach(l=>{const k=l.indexOf(':');const c=(k<0?l:l.slice(0,k)).trim();if(!c)return;if(!m[c]){m[c]=[];order.push(c)}if(k>=0)l.slice(k+1).split(/[,，]/).map(x=>x.trim()).filter(Boolean).forEach(x=>m[c].includes(x)||m[c].push(x))});
     let add=0;pairs.forEach(([c,n,bk])=>{if(!m[c]){m[c]=[];order.push(c)}if(!m[c].includes(n)){m[c].push(n);add++}const md=bookMode(bk);if(md)PEND[c]=md});
@@ -1893,12 +1896,16 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
   const clsSel=h('select',{id:'tcls','aria-label':'반 고르기',onchange:e=>{curCls=e.target.value;ls.set('t:cls',curCls);drawRec()}},...classes.map(c=>h('option',{value:c,selected:c===curCls?true:null},c)));
   let sub=ls.get('t:sub')||'day';
   const subBtns=h('span',{class:'toolbar'});const extra=h('span',{class:'toolbar'});const recBox=h('div',{class:'stack'});
-  const unitsOfCls=c=>{const cm=classMode(c);return cm.app==='reading'?RUNITS.filter(u=>u.rbook.id===cm.book):cm.app==='voca'?VUNITS.filter(u=>u.vbook.id===cm.book&&u.words.length):UNITS.filter(u=>u.words.length)};
+  /* 리딩+보카 반은 위의 '리딩 기록 / 보카 기록' 버튼으로 어느 쪽을 볼지 골라요 */
+  const tView=c=>ls.get('t:vv')==='1'&&hasVAdd(c)?vModeOf(c):classMode(c);
+  const unitsOfCls=c=>{const cm=tView(c);return cm.app==='reading'?RUNITS.filter(u=>u.rbook.id===cm.book):cm.app==='voca'?VUNITS.filter(u=>u.vbook.id===cm.book&&u.words.length):UNITS.filter(u=>u.words.length)};
   const dayTable=()=>{
-    const c=curCls;const cm=classMode(c);const rd=cm.app==='reading';const names=namesOf(c);
+    const c=curCls;const cm=tView(c);const rd=cm.app==='reading';const names=namesOf(c);
     if(!names.length)return h('div',{class:'muted'},'이 반은 아직 학생이 없어요.');
     const rows=[];
-    names.forEach(n=>{const r=recOf(c,n);const L=r?logOf(r).filter(e=>e.at===dayVal&&e.unit):[];
+    /* 리딩+보카 반: 고른 쪽(리딩/보카) 기록만 보여요. 보카 단원 id는 v_ 로 시작해요 */
+    const side=e=>!hasVAdd(c)||(cm.app==='voca')===String(e.unit).startsWith('v_');
+    names.forEach(n=>{const r=recOf(c,n);const L=r?logOf(r).filter(e=>e.at===dayVal&&e.unit&&side(e)):[];
       const byU=[...new Set(L.map(e=>e.unit))];
       if(!byU.length){rows.push(h('tr',{},h('td',{},h('b',{},n)),h('td',{colspan:rd?8:4,class:'tmuted'},'이날 학습 기록 없음')));return}
       byU.forEach((uid,k)=>{const u=findUnit(uid);const E=L.filter(e=>e.unit===uid);const tests=E.filter(e=>e.step==='test');
@@ -1919,7 +1926,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
     return h('div',{class:'tblwrap'},h('table',{},h('thead',{},h('tr',{},h('th',{},'학생'),h('th',{},rd?'과':'단원'),h('th',{},rd?'단어 연습':'한 단계'),rd?h('th',{},'쉐도잉'):null,h('th',{},'단어 테스트'))),h('tbody',{},...rows)));
   };
   const unitTable=()=>{
-    const c=curCls;const cm=classMode(c);const rd=cm.app==='reading';const us=unitsOfCls(c);const names=namesOf(c);
+    const c=curCls;const cm=tView(c);const rd=cm.app==='reading';const us=unitsOfCls(c);const names=namesOf(c);
     if(!us.length)return h('div',{class:'muted'},'이 반의 교재에 단원이 없어요.');
     if(!us.some(u=>u.id===unitVal))unitVal=us[0].id;
     unitSel.replaceChildren(...us.map(u=>h('option',{value:u.id,selected:u.id===unitVal?true:null},rd?`${u.title}${u.topic?' · '+u.topic:''}`:`${u.book.title} ${u.title}`)));
@@ -1948,7 +1955,8 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
   };
   const drawRec=()=>{
     subBtns.replaceChildren(...[['day','날짜별 (그날 한 학습)'],['unit','과별 현황'],['period','주간 · 월간'],['all','전체 진도']].map(([k,l])=>h('button',{class:'btn'+(k===sub?' primary':''),onclick:()=>{sub=k;ls.set('t:sub',k);drawRec()}},l)));
-    extra.replaceChildren(sub==='day'?dayInp:sub==='unit'?unitSel:'');
+    extra.replaceChildren(sub==='day'?dayInp:sub==='unit'?unitSel:'',
+      hasVAdd(curCls)&&sub!=='period'?h('span',{class:'tabs'},...[['','📖 리딩 기록'],['1','🔤 보카 기록']].map(([k,l])=>h('button',{class:'tab'+((ls.get('t:vv')||'')===k?' on':''),onclick:()=>{ls.set('t:vv',k);drawRec()}},l))):'');
     if(!classes.length){recBox.replaceChildren(h('div',{class:'muted'},'아직 반이 없어요. 반 · 학생 탭에서 명단을 넣어 주세요.'));return}
     if(sub==='day')recBox.replaceChildren(dayTable());
     else if(sub==='unit')recBox.replaceChildren(unitTable());
@@ -2016,7 +2024,7 @@ function buildRUnits(){
 }
 const findUnit=id=>UNITS.find(x=>x.id===id)||RUNITS.find(x=>x.id===id)||VUNITS.find(x=>x.id===id);
 const classMode=cls=>(ROSTER.modes||{})[cls]||{app:'phonics'};
-const goHome=()=>S.rec&&classMode(S.rec.cls).app==='reading'?viewReadHome():S.rec&&classMode(S.rec.cls).app==='voca'?viewVocaHome():viewHome();
+const goHome=()=>S.rec&&(S.appKind==='voca'||classMode(S.rec.cls).app==='voca')?viewVocaHome():S.rec&&classMode(S.rec.cls).app==='reading'?viewReadHome():viewHome();
 const readPass=()=>SETTINGS.readPass||PASS_TEST;
 const STEPS_READ=[
  {id:'rmean', name:'뜻 익히기', d:'영어 → 뜻 → 영어 보고 바로 뜻 고르기 → 단어 찾기'},
@@ -2567,7 +2575,10 @@ function vocaWeekDay(m){
   const w=Math.round((mon(parseYmd(today()))-mon(parseYmd(m.start)))/864e5/7);
   return w<0?null:Number(m.startDay)+w;
 }
-const vocaBookOf=cls=>{const m=classMode(cls);return m.app==='voca'?VBOOKS.find(b=>b.id===m.book)||null:null};
+/* 리딩 반이 보카도 같이 하면 반 설정에 voca:{book,start,startDay,days}가 붙어요. 보카 화면은 그 설정을 보카 반처럼 써요 */
+const hasVAdd=cls=>{const m=classMode(cls);return m.app==='reading'&&!!(m.voca&&m.voca.book)};
+const vModeOf=cls=>{const m=classMode(cls);return m.app==='voca'?m:hasVAdd(cls)?{app:'voca',...m.voca}:{app:m.app||'phonics'}};
+const vocaBookOf=cls=>{const m=vModeOf(cls);return m.app==='voca'?VBOOKS.find(b=>b.id===m.book)||null:null};
 const vUnit=(b,n,p)=>VUNITS.find(u=>u.vbook===b&&u.n===n&&u.part===p);
 const vDone=(r,u)=>stepsFor(u).filter(s=>s.id==='test'?(r?.tests||[]).length:r?.steps?.[s.id]?.done).length;
 
@@ -2601,7 +2612,7 @@ function modeVScram(u,back){
 
 /* 보카 홈: 이번 주 Day + Day 목록 */
 function viewVocaHome(){S.curStep=null;S.curUnit=null;
-  const m=classMode(S.rec.cls);const b=vocaBookOf(S.rec.cls);if(b)ls.set('book',b.id);
+  const m=vModeOf(S.rec.cls);const b=vocaBookOf(S.rec.cls);if(b)ls.set('book',b.id);
   const days=b?[...new Set(VUNITS.filter(u=>u.vbook===b&&u.part==='t').map(u=>u.n))].sort((x,y)=>x-y):[];
   const wk=vocaWeekDay(m);const {bal}=heartsOf(S.rec);const goal=SETTINGS.heartGoal;
   const dayRow=(n,isWeek)=>{const A=vUnit(b,n,'a'),B=vUnit(b,n,'b'),T=vUnit(b,n,'t');const R=x=>S.rec.units[x.id];
@@ -2629,7 +2640,7 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
 /* Day 하나: 1회차 · 2회차 · 3회차(시험 날) */
 function viewVocaDay(b,n){S.curStep=null;S.curUnit=null;
   const A=vUnit(b,n,'a'),B=vUnit(b,n,'b'),T=vUnit(b,n,'t');if(!T){viewVocaHome();return}
-  const cm=classMode(S.rec.cls);const R=x=>S.rec.units[x.id];
+  const cm=vModeOf(S.rec.cls);const R=x=>S.rec.units[x.id];
   const sess=(u,label)=>{const r=R(u);const d=vDone(r,u);const best=bestTest(r);
     return h('button',{class:'btn urow unitcard','data-part':u.part,disabled:u.words.length?null:true,onclick:()=>{sfx.tap();viewVocaUnit(u)}},
       h('div',{},h('div',{class:'ut'},`${label} · ${u.range}`),h('div',{class:'uw'},u.words.map(w=>w.w).join(' · '))),
@@ -2774,26 +2785,31 @@ function classModePanel(RO,vis){
   const box=h('div',{class:'stack'});const modes={...(RO.modes||{})};const V=vis||RO.list;
   const draw=()=>box.replaceChildren(...(V.length?V.map(c=>{const m=modes[c]||{app:'phonics'};const app=m.app==='reading'||m.app==='voca'?m.app:'phonics';
     const sel=h('select',{'data-c':c},h('option',{value:''},'교재 고르기'),...RBOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},b.title)));
-    sel.onchange=()=>{modes[c]={app:'reading',book:sel.value}};
-    const vocaPart=()=>{
-      const vs=h('select',{'data-v':c},h('option',{value:''},'보카 교재 고르기'),...VBOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},b.title)));
-      const sd=h('input',{type:'date',value:m.start||'','aria-label':'시작 주',style:'max-width:190px'});
-      const sn=h('input',{type:'text',inputmode:'numeric',value:m.startDay?String(m.startDay):'',placeholder:'예: 1','aria-label':'시작 Day',style:'max-width:90px'});
-      let days=vocaClassDays(m);
-      const up=()=>{const n=parseInt(sn.value,10);modes[c]={app:'voca',book:vs.value,start:sd.value||'',startDay:n>=1?n:'',days:[...days]}};vs.onchange=up;sd.onchange=up;sn.oninput=up;
+    sel.onchange=()=>{modes[c]={...(modes[c]||m),app:'reading',book:sel.value}};
+    const vocaPart=(vm=m,setV=cfg=>{modes[c]={app:'voca',...cfg}})=>{
+      const vs=h('select',{'data-v':c},h('option',{value:''},'보카 교재 고르기'),...VBOOKS.map(b=>h('option',{value:b.id,selected:vm.book===b.id?true:null},b.title)));
+      const sd=h('input',{type:'date',value:vm.start||'','aria-label':'시작 주',style:'max-width:190px'});
+      const sn=h('input',{type:'text',inputmode:'numeric',value:vm.startDay?String(vm.startDay):'',placeholder:'예: 1','aria-label':'시작 Day',style:'max-width:90px'});
+      let days=vocaClassDays(vm);
+      const up=()=>{const n=parseInt(sn.value,10);setV({book:vs.value,start:sd.value||'',startDay:n>=1?n:'',days:[...days]})};vs.onchange=up;sd.onchange=up;sn.oninput=up;
       const plan=h('div',{class:'small'});const drawPlan=()=>{const t=vocaPlanText({days});plan.textContent=t||(days.length?'수업 요일을 3개 고르면 셋째 수업일(홀릭·문법 날)이 3회차가 돼요.':'수업 요일을 골라 주세요. 안 고르면 설정의 시험 요일을 써요.');plan.style.color=t?'var(--good)':'var(--muted)'};
       const dayBtns=h('div',{class:'row',style:'gap:6px'},h('span',{class:'small'},'수업 요일'),...MON_FIRST.map(d=>{const bt=h('button',{class:'btn sm'+(days.includes(d)?' primary':''),'data-dow':String(d),onclick:()=>{days=days.includes(d)?days.filter(x=>x!==d):MON_FIRST.filter(x=>x===d||days.includes(x));bt.classList.toggle('primary',days.includes(d));up();drawPlan()}},DOW_KO[d]);return bt}));drawPlan();
       return h('div',{class:'stack',style:'gap:6px;grid-column:1/-1'},vs,dayBtns,plan,
         h('div',{class:'row',style:'gap:8px;align-items:center'},h('span',{class:'small'},'시작 주'),sd,h('span',{class:'small'},'시작 Day'),sn),
         h('div',{class:'small muted'},'시작 주(그 주 아무 날짜)와 그 주에 할 Day를 넣으면, 한 주에 Day 1개씩 "이번 주 Day"가 저절로 넘어가요. 비워 두면 아이가 Day를 골라요.'))};
-    return h('div',{class:'rbox',style:app==='voca'?'grid-template-columns:1fr auto':null},h('b',{style:'font-weight:400;font-size:18px'},c),
+    /* 리딩 반: "＋ 보카도 같이" 를 누르면 같은 반·같은 명단으로 보카도 해요 */
+    const readPart=()=>{const on=!!m.voca;
+      const tg=h('button',{class:'btn sm'+(on?' primary':''),'data-va':c,onclick:()=>{const cur=modes[c]||m;if(cur.voca){const {voca,...rest}=cur;modes[c]=rest}else modes[c]={...cur,voca:{book:VBOOKS[0]?.id||''}};draw()}},on?'✓ 보카도 같이 해요 (끄기)':'＋ 보카도 같이');
+      return h('div',{class:'stack',style:'gap:8px;grid-column:1/-1'},sel,tg,
+        on?vocaPart(m.voca,cfg=>{modes[c]={...(modes[c]||m),voca:cfg}}):'')};
+    return h('div',{class:'rbox',style:app==='voca'||(app==='reading'&&m.voca)?'grid-template-columns:1fr auto':null},h('b',{style:'font-weight:400;font-size:18px'},c),
       h('div',{class:'tabs'},h('button',{class:'tab'+(app==='phonics'?' on':''),onclick:()=>{modes[c]={app:'phonics'};draw()}},'파닉스'),h('button',{class:'tab'+(app==='reading'?' on':''),'data-r':c,onclick:()=>{modes[c]={app:'reading',book:(app==='reading'&&m.book)||RBOOKS[0]?.id||''};draw()}},'리딩'),
         h('button',{class:'tab'+(app==='voca'?' on':''),'data-vt':c,onclick:()=>{if(app==='voca')return;modes[c]={app:'voca',book:VBOOKS[0]?.id||''};draw()}},'보카')),
-      app==='reading'?sel:app==='voca'?vocaPart():(()=>{const ps=h('select',{'data-p':c},h('option',{value:''},'Sounds Great (아이가 권 고르기)'),...BOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},`Sounds Great ${b.title}`)));ps.onchange=()=>{modes[c]=ps.value?{app:'phonics',book:ps.value}:{app:'phonics'}};return ps})())}):[h('div',{class:'muted'},'위 "반 · 학생 명단"에 반을 먼저 넣고 저장해 주세요.')]));
+      app==='reading'?readPart():app==='voca'?vocaPart():(()=>{const ps=h('select',{'data-p':c},h('option',{value:''},'Sounds Great (아이가 권 고르기)'),...BOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},`Sounds Great ${b.title}`)));ps.onchange=()=>{modes[c]=ps.value?{app:'phonics',book:ps.value}:{app:'phonics'}};return ps})())}):[h('div',{class:'muted'},'위 "반 · 학생 명단"에 반을 먼저 넣고 저장해 주세요.')]));
   draw();
-  return h('div',{class:'panel stack'},h('h2',{},'반마다 파닉스 · 리딩 · 보카 정하기'),h('p',{class:'muted small',style:'margin:0'},'아이가 반을 누르면 그 반에 정한 것만 보여요. 리딩 반과 보카 반은 교재도 골라 주세요.'),box,
+  return h('div',{class:'panel stack'},h('h2',{},'반마다 파닉스 · 리딩 · 보카 정하기'),h('p',{class:'muted small',style:'margin:0'},'아이가 반을 누르면 그 반에 정한 것만 보여요. 리딩 반과 보카 반은 교재도 골라 주세요. 리딩 반이 보카도 하면 "＋ 보카도 같이"를 눌러요 (명단은 한 번만 넣으면 돼요).'),box,
     h('button',{class:'btn sm',style:'align-self:flex-start',onclick:async()=>{
-      const miss=V.filter(c=>(modes[c]?.app==='reading'||modes[c]?.app==='voca')&&!modes[c].book);if(miss.length){toast(`${miss.join(', ')} 반의 교재를 골라 주세요`);return}
+      const miss=V.filter(c=>(modes[c]?.app==='reading'||modes[c]?.app==='voca')&&!modes[c].book||(modes[c]?.voca&&!modes[c].voca.book));if(miss.length){toast(`${miss.join(', ')} 반의 교재를 골라 주세요`);return}
       await Store.setRoster(RO.list,RO.students,modes);RO.modes=modes;toast('반 설정을 저장했어요')}},'반 설정 저장'));
 }
 /* 선생님: 담당 선생님 계정 (원장님) */
