@@ -2507,7 +2507,9 @@ function buildVUnits(){
   VUNITS=[];
   VBOOKS.forEach(b=>{(b.units||[]).forEach((x,k)=>{
     const n=x.n||k+1;
-    const words=(x.words||[]).filter(w=>w&&w.w).map(w=>{const p=posSplit(w.mean);return{w:String(w.w).trim(),ko:p.ko,pos:p.pos,em:''}});
+    /* 'come[be] from', 'all day (long)'처럼 괄호가 있는 숙어는 괄호 부분을 빼고 쓰기·스크램블 해요 (책 모양은 full에 그대로) */
+    const words=(x.words||[]).filter(w=>w&&w.w).map(w=>{const p=posSplit(w.mean);const full=String(w.w).trim().replace(/\s+/g,' ');
+      const ans=full.replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim()||full;return{w:ans,full,ko:p.ko,pos:p.pos,em:''}});
     const half=Math.ceil(words.length/2);const book={id:b.id,title:b.title,sub:'보카'};
     const mk=(part,ws,title,range)=>({id:`v_${b.id}_${n}_${part}`,n,part,range,vbook:b,book,title,topic:'',focus:'voca',words:ws,passage:[]});
     VUNITS.push(mk('a',words.slice(0,half),`Day ${n} 1회차`,`단어 1~${half}`),mk('b',words.slice(half),`Day ${n} 2회차`,`단어 ${half+1}~${words.length}`),mk('t',words,`Day ${n} 3회차`,`${words.length}개 전체`));
@@ -2556,7 +2558,7 @@ const vDone=(r,u)=>stepsFor(u).filter(s=>s.id==='test'?(r?.tests||[]).length:r?.
 function modeVMean(u,back){
   quizLoop({u,stepId:'vmean',title:'단어 보고 뜻 찾기',items:u.words,back,render(w,body,done){
     const opts=shuffle([w,...distract(u,w)]).map(x=>({key:x.ko,content:[h('span',{class:'ko'},x.ko)]}));
-    body.replaceChildren(h('div',{class:'stage'},h('div',{class:'muted small'},'영어 단어를 보고 알맞은 뜻을 골라요'),h('div',{class:'word rword flashin'},w.w),speakBtn(w.w)),
+    body.replaceChildren(h('div',{class:'stage'},h('div',{class:'muted small'},'영어 단어를 보고 알맞은 뜻을 골라요'),h('div',{class:'word rword flashin'},w.full||w.w),speakBtn(w.w)),
       optionGrid(opts,k=>k===w.ko,done));
     say(w.w);
   }});
