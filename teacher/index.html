@@ -924,8 +924,8 @@ function topbar(){
       S.rec?h('button',{class:'btn sm',onclick:exitStudent},'나가기'):TEACHER?h('button',{class:'btn sm',onclick:teacherLogout},'로그아웃'):null)));
 }
 function stepPills(back){
-  const cs=S.curStep;if(!cs||(cs.u.focus!=='reading'&&!(cs.u.focus==='voca'&&cs.u.part!=='t')))return null;const u=cs.u;const r=S.rec?.units?.[u.id]||{};
-  if(u.focus==='voca')return h('div',{class:'steppills'},...STEPS_VOCA.map((s,i)=>{const done=s.id==='test'?(r.tests||[]).length:r.steps?.[s.id]?.done;
+  const cs=S.curStep;if(!cs||(cs.u.focus!=='reading'&&cs.u.focus!=='voca'))return null;const u=cs.u;const r=S.rec?.units?.[u.id]||{};
+  if(u.focus==='voca')return h('div',{class:'steppills'},...stepsFor(u).map((s,i)=>{const done=s.id==='test'?(r.tests||[]).length:r.steps?.[s.id]?.done;
     return h('button',{class:'steppill'+(s.id===cs.id?' on':'')+(done?' done':''),onclick:()=>{if(s.id===cs.id)return;sfx.tap();back();runStep(u,s.id)}},s.id===cs.id?`${i+1}단계 ${s.name}`:`${i+1} ${VSHORT[s.id]}`)}));
   return h('div',{class:'steppills'},...STEPS_READ.map((s,i)=>{const done=s.id==='test'?(r.tests||[]).length:r.steps?.[s.id]?.done;
     return h('button',{class:'steppill'+(s.id===cs.id?' on':'')+(done?' done':''),onclick:()=>{if(s.id===cs.id)return;sfx.tap();back();runStep(u,s.id)}},s.id===cs.id?`${i+1}단계 ${s.name}`:`${i+1} ${({rmean:'뜻',rblink:'철자',rspell:'스펠',rspeak:'말하기',rshadow:'쉐도잉',test:'테스트'})[s.id]}`)}));
@@ -1108,7 +1108,7 @@ function viewUnit(u){S.curStep=null;S.curUnit=u;
 
 function runStep(u,id){
   S.t0=Date.now();S.curStep={u,id};S.curUnit=u;STREAK=0;
-  const back=u.focus==='reading'?()=>viewReadUnit(u):u.focus==='voca'?(u.part==='t'?()=>viewVocaDay(u.vbook,u.n):()=>viewVocaUnit(u)):()=>viewUnit(u);
+  const back=u.focus==='reading'?()=>viewReadUnit(u):u.focus==='voca'?()=>viewVocaUnit(u):()=>viewUnit(u);
   if((u.focus==='reading'||u.focus==='voca')&&id==='test')return modeRTest(u,back);
   ({vmean:modeVMean,vword:modeVWord,vscram:modeVScram,rmean:modeRMean,rblink:modeRBlink,rspell:modeRSpell,rspeak:modeRSpeak,rshadow:modeRShadow,learn:modeLearn,spell:modeSpell,flash:modeFlash,meaning:modeMeaning,word:modeWord,blank:modeBlank,order:modeOrder,write:modeWrite,speak:modeSpeak,test:modeTest,first:modeFirst,case:modeCase})[id](u,back);
 }
@@ -1792,9 +1792,9 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
     const pill=v=>v<0?h('span',{class:'pill n'},'-'):h('span',{class:'pill '+(v>=PASS_TEST?'g':v>=60?'y':'r')},v);
     if(cm.app==='voca'&&rows.length){const vb=VBOOKS.find(b=>b.id===cm.book);const ds=vb?[...new Set(VUNITS.filter(u=>u.vbook===vb&&rows.some(r=>r.units?.[u.id])).map(u=>u.n))].sort((a,b)=>a-b):[];
       if(!ds.length){table.replaceChildren(h('div',{style:'padding:16px',class:'muted'},'이 반은 아직 보카 기록이 없어요.'));return}
-      const cell=(r,u)=>{const ur=r.units?.[u.id];if(u.part==='t')return[h('td',{},pill(bestTest(ur)),ur?.tests?.length?h('span',{class:'small muted'},` (${ur.tests.length}회)`):null)];
+      const cell=(r,u)=>{const ur=r.units?.[u.id];if(u.part==='t')return[h('td',{},`${vDone(ur,u)}/${STEPS_VTEST.length}`)];
         return[h('td',{},`${vDone(ur,u)}/${STEPS_VOCA.length} `,pill(bestTest(ur)))]};
-      table.replaceChildren(h('table',{},h('thead',{},h('tr',{},h('th',{},'이름'),...ds.flatMap(n=>[h('th',{},`Day ${n} 1회차`),h('th',{},`Day ${n} 2회차`),h('th',{},`Day ${n} 시험`)]),h('th',{},'마지막 학습'))),
+      table.replaceChildren(h('table',{},h('thead',{},h('tr',{},h('th',{},'이름'),...ds.flatMap(n=>[h('th',{},`Day ${n} 1회차`),h('th',{},`Day ${n} 2회차`),h('th',{},`Day ${n} 3회차`)]),h('th',{},'마지막 학습'))),
         h('tbody',{},...rows.map(r=>h('tr',{},h('td',{class:'name'},h('button',{class:'btn sm ghost',onclick:()=>showDetail(r)},r.name)),
           ...ds.flatMap(n=>['a','b','t'].flatMap(p=>{const u=vUnit(vb,n,p);return u?cell(r,u):[h('td',{},'-')]})),
           h('td',{class:'small'},(r.updated||'').slice(0,10)))))));return}
@@ -1962,13 +1962,13 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
   const panePrint=()=>h('div',{class:'panel stack'},h('h2',{},'종이 단어시험'),h('p',{class:'muted',style:'margin:0'},'한 과만 골라도 되고, 여러 과를 체크하면 합쳐서 A4 시험지 한 장(답지 포함)으로 만들어요.'),
       h('button',{class:'btn primary',style:'align-self:flex-start',onclick:viewRPrint},'📄 리딩 단어 시험지'),
       h('button',{class:'btn',style:'align-self:flex-start',onclick:viewPPrint},'📄 파닉스 단어 시험지'),
-      h('button',{class:'btn',style:'align-self:flex-start',onclick:viewVPrint},'📄 보카 Day 시험지 (Day 전체 20개)'));
+      h('button',{class:'btn',style:'align-self:flex-start',onclick:viewVPrint},'📄 보카 Day 페이퍼 시험지 (Day 전체 20개)'));
   const paneSet=()=>{if(!isDir)return h('div',{class:'panel muted'},'설정은 원장님이 바꿀 수 있어요.');
     const g=h('input',{type:'text',id:'hgoal',inputmode:'numeric',value:String(SETTINGS.heartGoal),style:'max-width:120px'});const rp=h('input',{type:'text',id:'rpass',inputmode:'numeric',value:String(readPass()),style:'max-width:120px'});
     const vd=h('select',{id:'vday',style:'max-width:200px'},...[...[1,2,3,4,5,6,0].map(d=>[d,DOW_KO[d]+'요일']),[-1,'아무 날이나']].map(([d,l])=>h('option',{value:String(d),selected:vocaTestDow()===d?true:null},l)));
     return h('div',{class:'panel stack'},h('h2',{},'설정'),
       h('label',{for:'rpass'},'리딩 단어 테스트 통과 점수'),rp,
-      h('label',{for:'vday'},'보카 Day 전체 시험 날 (수업 요일을 안 정한 반만)'),vd,h('p',{class:'muted small',style:'margin:0'},'반 · 학생 → 반 설정에서 보카 반의 수업 요일을 고르면, 그 반은 그 주 셋째 수업일에 시험이 열려요.'),
+      h('label',{for:'vday'},'보카 3회차 · 페이퍼 시험 날 (수업 요일을 안 정한 반만)'),vd,h('p',{class:'muted small',style:'margin:0'},'반 · 학생 → 반 설정에서 보카 반의 수업 요일을 고르면, 그 반은 그 주 셋째 수업일(홀릭·문법 날)에 3회차가 열려요.'),
       h('label',{for:'hgoal'},'뽑기판 1번에 필요한 하트 수'),g,
       h('p',{class:'muted small',style:'margin:0'},'공부한 날마다 하트 1개 (하루 최대 1개). 이 개수를 모으면 학원 뽑기판 쿠폰 1장이 생겨요.'),
       h('button',{class:'btn primary',style:'align-self:flex-start',onclick:async()=>{const n=parseInt(g.value,10),q=parseInt(rp.value,10);if(!(n>=1&&n<=100)){toast('하트는 1~100 사이 숫자를 넣어 주세요');return}
@@ -2510,7 +2510,7 @@ function buildVUnits(){
     const words=(x.words||[]).filter(w=>w&&w.w).map(w=>{const p=posSplit(w.mean);return{w:String(w.w).trim(),ko:p.ko,pos:p.pos,em:''}});
     const half=Math.ceil(words.length/2);const book={id:b.id,title:b.title,sub:'보카'};
     const mk=(part,ws,title,range)=>({id:`v_${b.id}_${n}_${part}`,n,part,range,vbook:b,book,title,topic:'',focus:'voca',words:ws,passage:[]});
-    VUNITS.push(mk('a',words.slice(0,half),`Day ${n} 1회차`,`단어 1~${half}`),mk('b',words.slice(half),`Day ${n} 2회차`,`단어 ${half+1}~${words.length}`),mk('t',words,`Day ${n} 시험`,`${words.length}개 전체`));
+    VUNITS.push(mk('a',words.slice(0,half),`Day ${n} 1회차`,`단어 1~${half}`),mk('b',words.slice(half),`Day ${n} 2회차`,`단어 ${half+1}~${words.length}`),mk('t',words,`Day ${n} 3회차`,`${words.length}개 전체`));
   })});
 }
 const STEPS_VOCA=[
@@ -2519,7 +2519,12 @@ const STEPS_VOCA=[
  {id:'vscram', name:'스크램블', d:'뜻을 보고 섞인 글자를 순서대로 맞추기'},
  {id:'test', name:'단어 테스트', d:'뜻 보고 철자 쓰기 · 온라인 테스트'},
 ];
-const STEPS_VTEST=[{id:'test', name:'Day 시험', d:'뜻 보고 철자 쓰기 · Day 전체'}];
+/* 3회차(홀릭·문법 날): Day 20개를 한꺼번에 온라인 학습하고 바로 페이퍼 시험 */
+const STEPS_VTEST=[
+ {id:'vmean', name:'20개 단어 보고 뜻 찾기', d:'1·2회차 단어를 모두 섞어서'},
+ {id:'vword', name:'20개 뜻 보고 단어 찾기', d:'뜻을 보고 알맞은 영어 단어 고르기'},
+ {id:'vscram', name:'20개 스크램블', d:'뜻을 보고 섞인 글자 맞추기'},
+];
 const VSHORT={vmean:'단어→뜻',vword:'뜻→단어',vscram:'스크램블',test:'테스트'};
 const DOW_KO='일월화수목금토';
 /* Day 전체 시험 날: 설정에서 바꿀 수 있어요 (기본 목요일 = 4, -1 = 아무 날이나) */
@@ -2528,10 +2533,14 @@ const DOW_KO='일월화수목금토';
 const MON_FIRST=[1,2,3,4,5,6,0];
 function vocaClassDays(m){const d=(m&&Array.isArray(m.days)?m.days:[]).map(Number);return MON_FIRST.filter(x=>d.includes(x))}
 function vocaTestDow(m){const cd=vocaClassDays(m);if(cd.length)return cd[Math.min(2,cd.length-1)];const d=SETTINGS.vocaTestDay;return d==null||d===''||isNaN(Number(d))?4:Number(d)}
-function vocaTestOpen(m){const d=vocaTestDow(m);return d<0||new Date().getDay()===d}
+/* 3회차는 셋째 수업일(홀릭·문법 날)부터 열려요. 그 주 안에서는 그날이 지나도 계속 열려 있어요.
+   반에 시작 주 · 시작 Day가 있으면 Day마다 날짜를 계산해서, 지난 Day는 언제든 열려요 */
+function vocaTestOpen(m,n){const d=vocaTestDow(m);if(d<0)return true;const t=parseYmd(today());
+  if(m&&m.start&&Number(m.startDay)>=1&&n){const s=parseYmd(m.start);s.setDate(s.getDate()-((s.getDay()+6)%7)+7*(n-Number(m.startDay))+MON_FIRST.indexOf(d));return t>=s}
+  return MON_FIRST.indexOf(t.getDay())>=MON_FIRST.indexOf(d)}
 const vocaTestDayLabel=m=>{const d=vocaTestDow(m);return d<0?'아무 날이나':DOW_KO[d]+'요일'};
 function vocaPlanText(m){const cd=vocaClassDays(m);if(cd.length<3)return '';const K=d=>DOW_KO[d];
-  return `우리 반은 ${cd.map(K).join('·')} 수업이에요. ${K(cd[0])}요일 1회차 → ${K(cd[1])}요일 2회차 → ${K(cd[2])}요일 Day 전체 시험`}
+  return `우리 반은 ${cd.map(K).join('·')} 수업이에요. ${K(cd[0])}요일 1회차 → ${K(cd[1])}요일 2회차 → ${K(cd[2])}요일 홀릭·문법 날 3회차(20개 학습 → 페이퍼 시험)`}
 /* 반 설정의 '시작 주' · '시작 Day'로 이번 주 Day 계산 (한 주에 Day 1개) */
 function vocaWeekDay(m){
   if(!m||!m.start||!(Number(m.startDay)>=1))return null;
@@ -2577,11 +2586,11 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
   const days=b?[...new Set(VUNITS.filter(u=>u.vbook===b&&u.part==='t').map(u=>u.n))].sort((x,y)=>x-y):[];
   const wk=vocaWeekDay(m);const {bal}=heartsOf(S.rec);const goal=SETTINGS.heartGoal;
   const dayRow=(n,isWeek)=>{const A=vUnit(b,n,'a'),B=vUnit(b,n,'b'),T=vUnit(b,n,'t');const R=x=>S.rec.units[x.id];
-    const tb=bestTest(R(T));const sub=[[A,'1회차'],[B,'2회차']].map(([x,l])=>`${l} ${vDone(R(x),x)}/${STEPS_VOCA.length}`).join(' · ');
+    const sub=[[A,'1회차'],[B,'2회차']].map(([x,l])=>`${l} ${vDone(R(x),x)}/${STEPS_VOCA.length}`).join(' · ');const tbs=[A,B].map(x=>bestTest(R(x)));const tb=tbs.every(v=>v>=0)?Math.min(...tbs):-1;
     return h('button',{class:'btn urow unitcard'+(isWeek?' next':''),'data-day':String(n),onclick:()=>{sfx.tap();viewVocaDay(b,n)}},
       h('div',{},h('div',{class:'ut'},`Day ${n}`+(isWeek?' · 이번 주':'')),h('div',{class:'uw'},T.words.slice(0,5).map(w=>w.w).join(' · ')+(T.words.length>5?' …':''))),
       h('div',{style:'text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end'},
-        tb>=0?h('span',{class:'badge'+(tb>=readPass()?' done':'')},`시험 ${tb}점`):h('span',{class:'badge'},'시험 전'),
+        tb>=0?h('span',{class:'badge'+(tb>=readPass()?' done':'')},tb>=readPass()?'테스트 통과':'테스트 다시'):h('span',{class:'badge'},'테스트 전'),
         h('span',{class:'small muted'},sub)));
   };
   const hasWeek=wk!=null&&days.includes(wk);
@@ -2591,7 +2600,7 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
       h('div',{class:'row'},h('button',{class:'btn blue',onclick:()=>{sfx.tap();viewMyLog()}},'📅 내 기록'),
         h('button',{class:'btn'+(bal>=goal?' primary':''),onclick:()=>{sfx.tap();viewHearts()}},bal>=goal?'🎟️ 뽑기판 쿠폰!':`❤️ 하트 ${Math.min(bal,goal)} / ${goal}`))),
     h('div',{class:'muted small'},todaySummary()),
-    b?h('div',{class:'note'},`Day 하나를 반으로 나눠요. 1회차는 앞 단어, 2회차는 뒤 단어를 연습하고 10개 온라인 테스트를 봐요. ${vocaPlanText(m)?vocaPlanText(m)+'이에요.':vocaTestDayLabel(m)+'은 Day 전체 시험 날이에요.'}`):
+    b?h('div',{class:'note'},`Day 하나를 반으로 나눠요. 1회차는 앞 단어, 2회차는 뒤 단어를 연습하고 그날 바로 10개 온라인 테스트를 봐요. ${vocaPlanText(m)?vocaPlanText(m)+'이에요.':vocaTestDayLabel(m)+'은 3회차(20개 학습 → 페이퍼 시험) 날이에요.'}`):
       h('div',{class:'panel muted'},'선생님이 아직 우리 반 보카 교재를 정하지 않았어요.'),
     hasWeek?h('h2',{style:'margin:4px 0 0'},'이번 주'):null,
     hasWeek?dayRow(wk,true):null,
@@ -2601,7 +2610,7 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
 /* Day 하나: 1회차 · 2회차 · 3회차(시험 날) */
 function viewVocaDay(b,n){S.curStep=null;S.curUnit=null;
   const A=vUnit(b,n,'a'),B=vUnit(b,n,'b'),T=vUnit(b,n,'t');if(!T){viewVocaHome();return}
-  const cm=classMode(S.rec.cls);const open=vocaTestOpen(cm);const R=x=>S.rec.units[x.id];
+  const cm=classMode(S.rec.cls);const R=x=>S.rec.units[x.id];
   const sess=(u,label)=>{const r=R(u);const d=vDone(r,u);const best=bestTest(r);
     return h('button',{class:'btn urow unitcard','data-part':u.part,disabled:u.words.length?null:true,onclick:()=>{sfx.tap();viewVocaUnit(u)}},
       h('div',{},h('div',{class:'ut'},`${label} · ${u.range}`),h('div',{class:'uw'},u.words.map(w=>w.w).join(' · '))),
@@ -2609,19 +2618,20 @@ function viewVocaDay(b,n){S.curStep=null;S.curUnit=null;
         best>=0?h('span',{class:'badge'+(best>=readPass()?' done':'')},`테스트 ${best}점`):h('span',{class:'badge'},'테스트 전'),
         h('span',{class:'small muted'},`${d} / ${STEPS_VOCA.length} 단계`)));
   };
-  const tb=bestTest(R(T));
-  const test=h('button',{class:'btn urow unitcard'+(open?' next':''),'data-part':'t',onclick:()=>{sfx.tap();if(!open){toast(`Day 시험은 ${vocaTestDayLabel(cm)}에 열려요`);return}runStep(T,'test')}},
-    h('div',{},h('div',{class:'ut'},`3회차 · Day ${n} 시험 ${T.words.length}개`),h('div',{class:'uw'},open?'오늘은 시험 날이에요. 종이 시험과 같은 단어예요.':`${vocaTestDayLabel(cm)}에 열려요 · 종이 시험은 선생님이 나눠 줘요`)),
+  /* 3회차: 홀릭·문법 날(셋째 수업일)에 열려요. Day 20개 온라인 학습 → 바로 페이퍼 시험 */
+  const open=vocaTestOpen(cm,n);const rt=R(T);const td=vDone(rt,T);
+  const test=h('button',{class:'btn urow unitcard'+(open?' next':''),'data-part':'t',onclick:()=>{sfx.tap();if(!open){toast(`3회차는 ${vocaTestDayLabel(cm)} 홀릭·문법 날에 열려요`);return}viewVocaUnit(T)}},
+    h('div',{},h('div',{class:'ut'},`3회차 · Day ${n} 20개 한꺼번에`),h('div',{class:'uw'},open?'20개를 온라인으로 학습하고, 끝나면 바로 페이퍼 시험을 봐요.':`${vocaTestDayLabel(cm)} 홀릭·문법 날에 열려요 · 학습 뒤 페이퍼 시험`)),
     h('div',{style:'text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end'},
-      tb>=0?h('span',{class:'badge'+(tb>=readPass()?' done':'')},`${tb}점`):h('span',{class:'badge'},open?'시험 보기':'🔒 '+vocaTestDayLabel(cm))));
+      open?h('span',{class:'badge'+(td>=STEPS_VTEST.length?' done':'')},td>=STEPS_VTEST.length?'학습 끝 ✓':'학습하기'):h('span',{class:'badge'},'🔒 '+vocaTestDayLabel(cm)),
+      h('span',{class:'small muted'},`${td} / ${STEPS_VTEST.length} 단계`)));
   screen(viewVocaHome,
     h('div',{},h('div',{class:'muted'},b.title),h('h1',{},`Day ${n}`)),
     h('div',{class:'ulist'},sess(A,'1회차'),sess(B,'2회차'),test));
 }
 /* 회차 하나: 4단계 */
 function viewVocaUnit(u){S.curStep=null;S.curUnit=u;
-  if(u.part==='t'){viewVocaDay(u.vbook,u.n);return}
-  const r=unitRec(u.id);const steps=STEPS_VOCA;
+  const r=unitRec(u.id);const steps=stepsFor(u);const allDone=u.part==='t'&&steps.every(s=>r.steps[s.id]?.done);
   const nextIdx=steps.findIndex(s=>s.id==='test'?!(r.tests||[]).length:!r.steps[s.id]?.done);
   screen(()=>viewVocaDay(u.vbook,u.n),
     h('div',{},h('div',{class:'muted'},`${u.vbook.title} · ${u.range}`),h('h1',{},u.title)),
@@ -2632,7 +2642,8 @@ function viewVocaUnit(u){S.curStep=null;S.curUnit=u;
       return h('button',{class:'btn srow step'+(done?' done':'')+(i===nextIdx?' next':''),onclick:()=>{sfx.tap();runStep(u,s.id)}},
         h('span',{class:'sn'},done?'✓':String(i+1)),h('span',{},h('div',{},`${i+1}단계 ${s.name}`),h('div',{class:'sd'},d)),
         h('span',{class:'small',style:'color:var(--good)'},done&&sc>=0?`${sc}점`:''));
-    })));
+    })),
+    u.part==='t'?h('div',{class:allDone?'panel':'note',style:allDone?'border:2px solid var(--good);text-align:center':''},allDone?h('h2',{style:'margin:0'},'📝 다 했어요! 이제 선생님께 페이퍼 시험지를 받아요'):'3단계까지 다 하면 바로 페이퍼 시험을 봐요.'):null);
 }
 
 /* ---------- 선생님: 보카 교재 넣기 ---------- */
@@ -2681,7 +2692,7 @@ function viewVBookEdit(book){
     h('div',{class:'row'},h('button',{class:'btn primary flash',onclick:save},'저장'),
       TEACHER?.role==='director'&&VBOOKS.some(x=>x.id===b.id)?h('button',{class:'btn ghost sm',onclick:async e=>{const bt=e.currentTarget;if(!bt.dataset.c){bt.dataset.c=1;bt.textContent='정말 이 교재를 지울까요? 한 번 더 누르세요';return}await Store.removeBook(b.id);viewVBooks()}},'교재 지우기'):''));
 }
-/* ---------- 선생님: 보카 Day 종이 시험지 (Day마다 20개) ---------- */
+/* ---------- 선생님: 보카 Day 페이퍼 시험지 (Day마다 20개) ---------- */
 function viewVPrint(){
   if(!VBOOKS.length){toast('보카 교재를 먼저 넣어 주세요');return}
   let bid=ls.get('t:vbook')||VBOOKS[0].id;if(!VBOOKS.some(b=>b.id===bid))bid=VBOOKS[0].id;
@@ -2701,7 +2712,7 @@ function viewVPrint(){
           printScreen(viewVPrint,ti,sh,R.css,fn(part==='key'?'answer':part==='test'?'test':'test_answer'),shuf.checked?()=>{make();show(part)}:null,tabs)};
         const make=()=>{last=buildRSheet(b,sel,typ.value,shuf.checked,true);if(!key.checked)last.sheet=last.testSheet};make();show('all')}},'시험지 만들기'));
   };
-  screen(viewTeacher,h('h1',{},'보카 Day 시험지'),h('p',{class:'muted',style:'margin:0'},`Day 하나를 고르면 그 Day 단어 전부(보통 20개)로 A4 시험지를 만들어요. 반마다 그 주 셋째 수업일(Day 전체 시험 날)에 써요.`),h('div',{class:'panel stack'},box));draw();
+  screen(viewTeacher,h('h1',{},'보카 Day 페이퍼 시험지'),h('p',{class:'muted',style:'margin:0'},`Day 하나를 고르면 그 Day 단어 전부(보통 20개)로 A4 시험지를 만들어요. 반마다 그 주 셋째 수업일(홀릭·문법 날) 3회차 페이퍼 시험용이에요.`),h('div',{class:'panel stack'},box));draw();
 }
 
 /* 선생님: 반마다 파닉스 / 리딩 / 보카 정하기 (원장님) */
@@ -2716,7 +2727,7 @@ function classModePanel(RO,vis){
       const sn=h('input',{type:'text',inputmode:'numeric',value:m.startDay?String(m.startDay):'',placeholder:'예: 1','aria-label':'시작 Day',style:'max-width:90px'});
       let days=vocaClassDays(m);
       const up=()=>{const n=parseInt(sn.value,10);modes[c]={app:'voca',book:vs.value,start:sd.value||'',startDay:n>=1?n:'',days:[...days]}};vs.onchange=up;sd.onchange=up;sn.oninput=up;
-      const plan=h('div',{class:'small'});const drawPlan=()=>{const t=vocaPlanText({days});plan.textContent=t||(days.length?'수업 요일을 3개 고르면 셋째 수업일이 시험 날이 돼요.':'수업 요일을 골라 주세요. 안 고르면 설정의 시험 요일을 써요.');plan.style.color=t?'var(--good)':'var(--muted)'};
+      const plan=h('div',{class:'small'});const drawPlan=()=>{const t=vocaPlanText({days});plan.textContent=t||(days.length?'수업 요일을 3개 고르면 셋째 수업일(홀릭·문법 날)이 3회차가 돼요.':'수업 요일을 골라 주세요. 안 고르면 설정의 시험 요일을 써요.');plan.style.color=t?'var(--good)':'var(--muted)'};
       const dayBtns=h('div',{class:'row',style:'gap:6px'},h('span',{class:'small'},'수업 요일'),...MON_FIRST.map(d=>{const bt=h('button',{class:'btn sm'+(days.includes(d)?' primary':''),'data-dow':String(d),onclick:()=>{days=days.includes(d)?days.filter(x=>x!==d):MON_FIRST.filter(x=>x===d||days.includes(x));bt.classList.toggle('primary',days.includes(d));up();drawPlan()}},DOW_KO[d]);return bt}));drawPlan();
       return h('div',{class:'stack',style:'gap:6px;grid-column:1/-1'},vs,dayBtns,plan,
         h('div',{class:'row',style:'gap:8px;align-items:center'},h('span',{class:'small'},'시작 주'),sd,h('span',{class:'small'},'시작 Day'),sn),
