@@ -1160,7 +1160,8 @@ function optionGrid(opts,isRight,onDone,{speakOnPick}={}){
   },'data-k':o.key},...o.content);grid.append(b)});
   return grid;
 }
-const distract=(u,w,n=3,key='ko')=>sample(u.words.filter(x=>x.w!==w.w&&x[key]!==w[key]),n);
+/* 같은 단어가 품사만 다르게 두 번 있어도 보기에 같은 글자가 두 개 나오지 않게 */
+const distract=(u,w,n=3,key='ko')=>{const seen=new Set();return sample(u.words.filter(x=>x.w!==w.w&&x[key]!==w[key]&&!seen.has(x[key])&&seen.add(x[key])),n)};
 
 /* 틀린 단어 다시 공부하기 */
 function pendingReviews(){return S.rec?UNITS.filter(u=>{const rv=S.rec.units?.[u.id]?.review;return rv&&!rv.done&&rv.words?.length}):[]}
@@ -1962,7 +1963,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
   const panePrint=()=>h('div',{class:'panel stack'},h('h2',{},'종이 단어시험'),h('p',{class:'muted',style:'margin:0'},'한 과만 골라도 되고, 여러 과를 체크하면 합쳐서 A4 시험지 한 장(답지 포함)으로 만들어요.'),
       h('button',{class:'btn primary',style:'align-self:flex-start',onclick:viewRPrint},'📄 리딩 단어 시험지'),
       h('button',{class:'btn',style:'align-self:flex-start',onclick:viewPPrint},'📄 파닉스 단어 시험지'),
-      h('button',{class:'btn',style:'align-self:flex-start',onclick:viewVPrint},'📄 보카 Day 페이퍼 시험지 (Day 전체 20개)'));
+      h('button',{class:'btn',style:'align-self:flex-start',onclick:viewVPrint},'📄 보카 Day 페이퍼 시험지 (Day 단어 전부)'));
   const paneSet=()=>{if(!isDir)return h('div',{class:'panel muted'},'설정은 원장님이 바꿀 수 있어요.');
     const g=h('input',{type:'text',id:'hgoal',inputmode:'numeric',value:String(SETTINGS.heartGoal),style:'max-width:120px'});const rp=h('input',{type:'text',id:'rpass',inputmode:'numeric',value:String(readPass()),style:'max-width:120px'});
     const vd=h('select',{id:'vday',style:'max-width:200px'},...[...[1,2,3,4,5,6,0].map(d=>[d,DOW_KO[d]+'요일']),[-1,'아무 날이나']].map(([d,l])=>h('option',{value:String(d),selected:vocaTestDow()===d?true:null},l)));
@@ -2523,9 +2524,9 @@ const STEPS_VOCA=[
 ];
 /* 3회차(홀릭·문법 날): Day 20개를 한꺼번에 온라인 학습하고 바로 페이퍼 시험 */
 const STEPS_VTEST=[
- {id:'vmean', name:'20개 단어 보고 뜻 찾기', d:'1·2회차 단어를 모두 섞어서'},
- {id:'vword', name:'20개 뜻 보고 단어 찾기', d:'뜻을 보고 알맞은 영어 단어 고르기'},
- {id:'vscram', name:'20개 스크램블', d:'뜻을 보고 섞인 글자 맞추기'},
+ {id:'vmean', name:'Day 전체 단어 보고 뜻 찾기', d:'1·2회차 단어를 모두 섞어서'},
+ {id:'vword', name:'Day 전체 뜻 보고 단어 찾기', d:'뜻을 보고 알맞은 영어 단어 고르기'},
+ {id:'vscram', name:'Day 전체 스크램블', d:'뜻을 보고 섞인 글자 맞추기'},
 ];
 const VSHORT={vmean:'단어→뜻',vword:'뜻→단어',vscram:'스크램블',test:'테스트'};
 const DOW_KO='일월화수목금토';
@@ -2542,7 +2543,7 @@ function vocaTestOpen(m,n){const d=vocaTestDow(m);if(d<0)return true;const t=par
   return MON_FIRST.indexOf(t.getDay())>=MON_FIRST.indexOf(d)}
 const vocaTestDayLabel=m=>{const d=vocaTestDow(m);return d<0?'아무 날이나':DOW_KO[d]+'요일'};
 function vocaPlanText(m){const cd=vocaClassDays(m);if(cd.length<3)return '';const K=d=>DOW_KO[d];
-  return `우리 반은 ${cd.map(K).join('·')} 수업이에요. ${K(cd[0])}요일 1회차 → ${K(cd[1])}요일 2회차 → ${K(cd[2])}요일 홀릭·문법 날 3회차(20개 학습 → 페이퍼 시험)`}
+  return `우리 반은 ${cd.map(K).join('·')} 수업이에요. ${K(cd[0])}요일 1회차 → ${K(cd[1])}요일 2회차 → ${K(cd[2])}요일 홀릭·문법 날 3회차(Day 전체 학습 → 페이퍼 시험)`}
 /* 반 설정의 '시작 주' · '시작 Day'로 이번 주 Day 계산 (한 주에 Day 1개) */
 function vocaWeekDay(m){
   if(!m||!m.start||!(Number(m.startDay)>=1))return null;
@@ -2602,7 +2603,7 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
       h('div',{class:'row'},h('button',{class:'btn blue',onclick:()=>{sfx.tap();viewMyLog()}},'📅 내 기록'),
         h('button',{class:'btn'+(bal>=goal?' primary':''),onclick:()=>{sfx.tap();viewHearts()}},bal>=goal?'🎟️ 뽑기판 쿠폰!':`❤️ 하트 ${Math.min(bal,goal)} / ${goal}`))),
     h('div',{class:'muted small'},todaySummary()),
-    b?h('div',{class:'note'},`Day 하나를 반으로 나눠요. 1회차는 앞 단어, 2회차는 뒤 단어를 연습하고 그날 바로 10개 온라인 테스트를 봐요. ${vocaPlanText(m)?vocaPlanText(m)+'이에요.':vocaTestDayLabel(m)+'은 3회차(20개 학습 → 페이퍼 시험) 날이에요.'}`):
+    b?h('div',{class:'note'},`Day 하나를 반으로 나눠요. 1회차는 앞 단어, 2회차는 뒤 단어를 연습하고 그날 바로 그 단어로 온라인 테스트를 봐요. ${vocaPlanText(m)?vocaPlanText(m)+'이에요.':vocaTestDayLabel(m)+'은 3회차(Day 전체 학습 → 페이퍼 시험) 날이에요.'}`):
       h('div',{class:'panel muted'},'선생님이 아직 우리 반 보카 교재를 정하지 않았어요.'),
     hasWeek?h('h2',{style:'margin:4px 0 0'},'이번 주'):null,
     hasWeek?dayRow(wk,true):null,
@@ -2623,7 +2624,7 @@ function viewVocaDay(b,n){S.curStep=null;S.curUnit=null;
   /* 3회차: 홀릭·문법 날(셋째 수업일)에 열려요. Day 20개 온라인 학습 → 바로 페이퍼 시험 */
   const open=vocaTestOpen(cm,n);const rt=R(T);const td=vDone(rt,T);
   const test=h('button',{class:'btn urow unitcard'+(open?' next':''),'data-part':'t',onclick:()=>{sfx.tap();if(!open){toast(`3회차는 ${vocaTestDayLabel(cm)} 홀릭·문법 날에 열려요`);return}viewVocaUnit(T)}},
-    h('div',{},h('div',{class:'ut'},`3회차 · Day ${n} 20개 한꺼번에`),h('div',{class:'uw'},open?'20개를 온라인으로 학습하고, 끝나면 바로 페이퍼 시험을 봐요.':`${vocaTestDayLabel(cm)} 홀릭·문법 날에 열려요 · 학습 뒤 페이퍼 시험`)),
+    h('div',{},h('div',{class:'ut'},`3회차 · Day ${n} ${T.words.length}개 한꺼번에`),h('div',{class:'uw'},open?`${T.words.length}개를 온라인으로 학습하고, 끝나면 바로 페이퍼 시험을 봐요.`:`${vocaTestDayLabel(cm)} 홀릭·문법 날에 열려요 · 학습 뒤 페이퍼 시험`)),
     h('div',{style:'text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end'},
       open?h('span',{class:'badge'+(td>=STEPS_VTEST.length?' done':'')},td>=STEPS_VTEST.length?'학습 끝 ✓':'학습하기'):h('span',{class:'badge'},'🔒 '+vocaTestDayLabel(cm)),
       h('span',{class:'small muted'},`${td} / ${STEPS_VTEST.length} 단계`)));
@@ -2680,7 +2681,7 @@ function viewVBookEdit(book){
   const upd=()=>{const {units,bad}=textToVoca(ta.value);const n=units.reduce((a,x)=>a+x.words.length,0);
     const odd=units.filter(x=>x.words.length!==20).map(x=>`Day ${x.n}(${x.words.length}개)`);
     info.replaceChildren(h('div',{},`Day ${units.length}개 · 단어 ${n}개`),
-      odd.length?h('div',{style:'color:var(--bad)'},`20개가 아닌 Day: ${odd.slice(0,12).join(', ')}${odd.length>12?' …':''} (그대로 저장해도 돼요. 반으로 나눠서 1·2회차가 돼요)`):'',
+      odd.length?h('div',{style:'color:var(--bad)'},`20개가 아닌 Day: ${odd.slice(0,12).join(', ')}${odd.length>12?' …':''} (책에 있는 그대로 저장해도 돼요. 반으로 나눠서 1·2회차가 돼요)`):'',
       bad.length?h('div',{style:'color:var(--bad)'},`읽지 못한 줄: ${bad.slice(0,12).join(', ')}번째 줄 (단어 | 뜻 모양인지 확인해 주세요)`):'')};
   ta.oninput=upd;upd();
   const save=async()=>{const {units}=textToVoca(ta.value);if(!units.length){toast('단어를 넣어 주세요');return}
@@ -2714,7 +2715,7 @@ function viewVPrint(){
           printScreen(viewVPrint,ti,sh,R.css,fn(part==='key'?'answer':part==='test'?'test':'test_answer'),shuf.checked?()=>{make();show(part)}:null,tabs)};
         const make=()=>{last=buildRSheet(b,sel,typ.value,shuf.checked,true);if(!key.checked)last.sheet=last.testSheet};make();show('all')}},'시험지 만들기'));
   };
-  screen(viewTeacher,h('h1',{},'보카 Day 페이퍼 시험지'),h('p',{class:'muted',style:'margin:0'},`Day 하나를 고르면 그 Day 단어 전부(보통 20개)로 A4 시험지를 만들어요. 반마다 그 주 셋째 수업일(홀릭·문법 날) 3회차 페이퍼 시험용이에요.`),h('div',{class:'panel stack'},box));draw();
+  screen(viewTeacher,h('h1',{},'보카 Day 페이퍼 시험지'),h('p',{class:'muted',style:'margin:0'},`Day 하나를 고르면 그 Day 단어 전부로 A4 시험지를 만들어요. 반마다 그 주 셋째 수업일(홀릭·문법 날) 3회차 페이퍼 시험용이에요.`),h('div',{class:'panel stack'},box));draw();
 }
 
 /* 선생님: 반마다 파닉스 / 리딩 / 보카 정하기 (원장님) */
