@@ -1968,7 +1968,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
     const vd=h('select',{id:'vday',style:'max-width:200px'},...[...[1,2,3,4,5,6,0].map(d=>[d,DOW_KO[d]+'요일']),[-1,'아무 날이나']].map(([d,l])=>h('option',{value:String(d),selected:vocaTestDow()===d?true:null},l)));
     return h('div',{class:'panel stack'},h('h2',{},'설정'),
       h('label',{for:'rpass'},'리딩 단어 테스트 통과 점수'),rp,
-      h('label',{for:'vday'},'보카 Day 전체 시험 날 (3회차)'),vd,
+      h('label',{for:'vday'},'보카 Day 전체 시험 날 (수업 요일을 안 정한 반만)'),vd,h('p',{class:'muted small',style:'margin:0'},'반 · 학생 → 반 설정에서 보카 반의 수업 요일을 고르면, 그 반은 그 주 셋째 수업일에 시험이 열려요.'),
       h('label',{for:'hgoal'},'뽑기판 1번에 필요한 하트 수'),g,
       h('p',{class:'muted small',style:'margin:0'},'공부한 날마다 하트 1개 (하루 최대 1개). 이 개수를 모으면 학원 뽑기판 쿠폰 1장이 생겨요.'),
       h('button',{class:'btn primary',style:'align-self:flex-start',onclick:async()=>{const n=parseInt(g.value,10),q=parseInt(rp.value,10);if(!(n>=1&&n<=100)){toast('하트는 1~100 사이 숫자를 넣어 주세요');return}
@@ -2523,9 +2523,15 @@ const STEPS_VTEST=[{id:'test', name:'Day 시험', d:'뜻 보고 철자 쓰기 ·
 const VSHORT={vmean:'단어→뜻',vword:'뜻→단어',vscram:'스크램블',test:'테스트'};
 const DOW_KO='일월화수목금토';
 /* Day 전체 시험 날: 설정에서 바꿀 수 있어요 (기본 목요일 = 4, -1 = 아무 날이나) */
-function vocaTestDow(){const d=SETTINGS.vocaTestDay;return d==null||d===''||isNaN(Number(d))?4:Number(d)}
-function vocaTestOpen(){const d=vocaTestDow();return d<0||new Date().getDay()===d}
-const vocaTestDayLabel=()=>{const d=vocaTestDow();return d<0?'아무 날이나':DOW_KO[d]+'요일'};
+/* 반마다 수업 요일 (월화목, 화목금 …): 그 주 첫째 수업일 = 1회차, 둘째 = 2회차, 셋째 = Day 전체 시험.
+   요일을 안 정한 반은 설정의 '보카 Day 전체 시험 날'을 써요 */
+const MON_FIRST=[1,2,3,4,5,6,0];
+function vocaClassDays(m){const d=(m&&Array.isArray(m.days)?m.days:[]).map(Number);return MON_FIRST.filter(x=>d.includes(x))}
+function vocaTestDow(m){const cd=vocaClassDays(m);if(cd.length)return cd[Math.min(2,cd.length-1)];const d=SETTINGS.vocaTestDay;return d==null||d===''||isNaN(Number(d))?4:Number(d)}
+function vocaTestOpen(m){const d=vocaTestDow(m);return d<0||new Date().getDay()===d}
+const vocaTestDayLabel=m=>{const d=vocaTestDow(m);return d<0?'아무 날이나':DOW_KO[d]+'요일'};
+function vocaPlanText(m){const cd=vocaClassDays(m);if(cd.length<3)return '';const K=d=>DOW_KO[d];
+  return `우리 반은 ${cd.map(K).join('·')} 수업이에요. ${K(cd[0])}요일 1회차 → ${K(cd[1])}요일 2회차 → ${K(cd[2])}요일 Day 전체 시험`}
 /* 반 설정의 '시작 주' · '시작 Day'로 이번 주 Day 계산 (한 주에 Day 1개) */
 function vocaWeekDay(m){
   if(!m||!m.start||!(Number(m.startDay)>=1))return null;
@@ -2585,7 +2591,7 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
       h('div',{class:'row'},h('button',{class:'btn blue',onclick:()=>{sfx.tap();viewMyLog()}},'📅 내 기록'),
         h('button',{class:'btn'+(bal>=goal?' primary':''),onclick:()=>{sfx.tap();viewHearts()}},bal>=goal?'🎟️ 뽑기판 쿠폰!':`❤️ 하트 ${Math.min(bal,goal)} / ${goal}`))),
     h('div',{class:'muted small'},todaySummary()),
-    b?h('div',{class:'note'},`Day 하나를 반으로 나눠요. 1회차는 앞 단어, 2회차는 뒤 단어를 연습하고 10개 온라인 테스트를 봐요. ${vocaTestDayLabel()}은 Day 전체 시험 날이에요.`):
+    b?h('div',{class:'note'},`Day 하나를 반으로 나눠요. 1회차는 앞 단어, 2회차는 뒤 단어를 연습하고 10개 온라인 테스트를 봐요. ${vocaPlanText(m)?vocaPlanText(m)+'이에요.':vocaTestDayLabel(m)+'은 Day 전체 시험 날이에요.'}`):
       h('div',{class:'panel muted'},'선생님이 아직 우리 반 보카 교재를 정하지 않았어요.'),
     hasWeek?h('h2',{style:'margin:4px 0 0'},'이번 주'):null,
     hasWeek?dayRow(wk,true):null,
@@ -2595,7 +2601,7 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
 /* Day 하나: 1회차 · 2회차 · 3회차(시험 날) */
 function viewVocaDay(b,n){S.curStep=null;S.curUnit=null;
   const A=vUnit(b,n,'a'),B=vUnit(b,n,'b'),T=vUnit(b,n,'t');if(!T){viewVocaHome();return}
-  const open=vocaTestOpen();const R=x=>S.rec.units[x.id];
+  const cm=classMode(S.rec.cls);const open=vocaTestOpen(cm);const R=x=>S.rec.units[x.id];
   const sess=(u,label)=>{const r=R(u);const d=vDone(r,u);const best=bestTest(r);
     return h('button',{class:'btn urow unitcard','data-part':u.part,disabled:u.words.length?null:true,onclick:()=>{sfx.tap();viewVocaUnit(u)}},
       h('div',{},h('div',{class:'ut'},`${label} · ${u.range}`),h('div',{class:'uw'},u.words.map(w=>w.w).join(' · '))),
@@ -2604,10 +2610,10 @@ function viewVocaDay(b,n){S.curStep=null;S.curUnit=null;
         h('span',{class:'small muted'},`${d} / ${STEPS_VOCA.length} 단계`)));
   };
   const tb=bestTest(R(T));
-  const test=h('button',{class:'btn urow unitcard'+(open?' next':''),'data-part':'t',onclick:()=>{sfx.tap();if(!open){toast(`Day 시험은 ${vocaTestDayLabel()}에 열려요`);return}runStep(T,'test')}},
-    h('div',{},h('div',{class:'ut'},`3회차 · Day ${n} 시험 ${T.words.length}개`),h('div',{class:'uw'},open?'오늘은 시험 날이에요. 종이 시험과 같은 단어예요.':`${vocaTestDayLabel()}에 열려요 · 종이 시험은 선생님이 나눠 줘요`)),
+  const test=h('button',{class:'btn urow unitcard'+(open?' next':''),'data-part':'t',onclick:()=>{sfx.tap();if(!open){toast(`Day 시험은 ${vocaTestDayLabel(cm)}에 열려요`);return}runStep(T,'test')}},
+    h('div',{},h('div',{class:'ut'},`3회차 · Day ${n} 시험 ${T.words.length}개`),h('div',{class:'uw'},open?'오늘은 시험 날이에요. 종이 시험과 같은 단어예요.':`${vocaTestDayLabel(cm)}에 열려요 · 종이 시험은 선생님이 나눠 줘요`)),
     h('div',{style:'text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end'},
-      tb>=0?h('span',{class:'badge'+(tb>=readPass()?' done':'')},`${tb}점`):h('span',{class:'badge'},open?'시험 보기':'🔒 '+vocaTestDayLabel())));
+      tb>=0?h('span',{class:'badge'+(tb>=readPass()?' done':'')},`${tb}점`):h('span',{class:'badge'},open?'시험 보기':'🔒 '+vocaTestDayLabel(cm))));
   screen(viewVocaHome,
     h('div',{},h('div',{class:'muted'},b.title),h('h1',{},`Day ${n}`)),
     h('div',{class:'ulist'},sess(A,'1회차'),sess(B,'2회차'),test));
@@ -2695,7 +2701,7 @@ function viewVPrint(){
           printScreen(viewVPrint,ti,sh,R.css,fn(part==='key'?'answer':part==='test'?'test':'test_answer'),shuf.checked?()=>{make();show(part)}:null,tabs)};
         const make=()=>{last=buildRSheet(b,sel,typ.value,shuf.checked,true);if(!key.checked)last.sheet=last.testSheet};make();show('all')}},'시험지 만들기'));
   };
-  screen(viewTeacher,h('h1',{},'보카 Day 시험지'),h('p',{class:'muted',style:'margin:0'},`Day 하나를 고르면 그 Day 단어 전부(보통 20개)로 A4 시험지를 만들어요. ${vocaTestDayLabel()} Day 시험용이에요.`),h('div',{class:'panel stack'},box));draw();
+  screen(viewTeacher,h('h1',{},'보카 Day 시험지'),h('p',{class:'muted',style:'margin:0'},`Day 하나를 고르면 그 Day 단어 전부(보통 20개)로 A4 시험지를 만들어요. 반마다 그 주 셋째 수업일(Day 전체 시험 날)에 써요.`),h('div',{class:'panel stack'},box));draw();
 }
 
 /* 선생님: 반마다 파닉스 / 리딩 / 보카 정하기 (원장님) */
@@ -2708,8 +2714,11 @@ function classModePanel(RO,vis){
       const vs=h('select',{'data-v':c},h('option',{value:''},'보카 교재 고르기'),...VBOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},b.title)));
       const sd=h('input',{type:'date',value:m.start||'','aria-label':'시작 주',style:'max-width:190px'});
       const sn=h('input',{type:'text',inputmode:'numeric',value:m.startDay?String(m.startDay):'',placeholder:'예: 1','aria-label':'시작 Day',style:'max-width:90px'});
-      const up=()=>{const n=parseInt(sn.value,10);modes[c]={app:'voca',book:vs.value,start:sd.value||'',startDay:n>=1?n:''}};vs.onchange=up;sd.onchange=up;sn.oninput=up;
-      return h('div',{class:'stack',style:'gap:6px;grid-column:1/-1'},vs,
+      let days=vocaClassDays(m);
+      const up=()=>{const n=parseInt(sn.value,10);modes[c]={app:'voca',book:vs.value,start:sd.value||'',startDay:n>=1?n:'',days:[...days]}};vs.onchange=up;sd.onchange=up;sn.oninput=up;
+      const plan=h('div',{class:'small'});const drawPlan=()=>{const t=vocaPlanText({days});plan.textContent=t||(days.length?'수업 요일을 3개 고르면 셋째 수업일이 시험 날이 돼요.':'수업 요일을 골라 주세요. 안 고르면 설정의 시험 요일을 써요.');plan.style.color=t?'var(--good)':'var(--muted)'};
+      const dayBtns=h('div',{class:'row',style:'gap:6px'},h('span',{class:'small'},'수업 요일'),...MON_FIRST.map(d=>{const bt=h('button',{class:'btn sm'+(days.includes(d)?' primary':''),'data-dow':String(d),onclick:()=>{days=days.includes(d)?days.filter(x=>x!==d):MON_FIRST.filter(x=>x===d||days.includes(x));bt.classList.toggle('primary',days.includes(d));up();drawPlan()}},DOW_KO[d]);return bt}));drawPlan();
+      return h('div',{class:'stack',style:'gap:6px;grid-column:1/-1'},vs,dayBtns,plan,
         h('div',{class:'row',style:'gap:8px;align-items:center'},h('span',{class:'small'},'시작 주'),sd,h('span',{class:'small'},'시작 Day'),sn),
         h('div',{class:'small muted'},'시작 주(그 주 아무 날짜)와 그 주에 할 Day를 넣으면, 한 주에 Day 1개씩 "이번 주 Day"가 저절로 넘어가요. 비워 두면 아이가 Day를 골라요.'))};
     return h('div',{class:'rbox',style:app==='voca'?'grid-template-columns:1fr auto':null},h('b',{style:'font-weight:400;font-size:18px'},c),
