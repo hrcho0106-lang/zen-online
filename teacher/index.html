@@ -338,6 +338,13 @@ body[data-app="rd"] .meaning .pos{color:var(--muted);font-size:.6em}
 .stage.compact{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:10px 14px;gap:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:4}
 .stage.compact .bigscore{font-size:28px!important}
 /* 누르면 톡 튀어나오는 버튼 */
+button,.opt,.tile,.sline,.tab,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tapburst{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid #FF8FB1;background:rgba(255,143,177,.18);pointer-events:none;z-index:60;animation:tapburst .45s ease-out forwards}
+@keyframes tapburst{0%{transform:scale(.4);opacity:1}100%{transform:scale(4.5);opacity:0}}
+.savedpop{position:fixed;left:50%;top:42%;z-index:70;background:#1F8A4C;color:#fff;font:700 26px/1.2 var(--f-clean);padding:18px 30px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;animation:savedpop 1.45s ease-out forwards}
+@keyframes savedpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(.96)}}
+.netbar{position:fixed;left:0;top:0;height:5px;width:100%;z-index:80;pointer-events:none;background:linear-gradient(90deg,#1F5FBF,#FF8FB1);background-size:35% 100%;background-repeat:no-repeat;animation:netbar .9s linear infinite}
+@keyframes netbar{0%{background-position:-50% 0}100%{background-position:150% 0}}
 .tappop{animation:tapPop .48s ease-out}
 button:active:not(:disabled),.opt:active,.tile:active{transform:scale(.88)}
 @keyframes tapPop{0%{transform:scale(1)}18%{transform:scale(.84,.8)}42%{transform:scale(1.16,1.12)}62%{transform:scale(.95,.97)}80%{transform:scale(1.04)}100%{transform:scale(1)}}
@@ -498,7 +505,14 @@ const shuffle = a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 const sample = (a,n)=>shuffle(a).slice(0,n);
 const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const today = ()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function toast(t,ms=2200){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,ms)}
+/* 저장되면 가운데에 초록 "✓ 저장되었어요"가 톡 튀어나와요 (짧은 사이에 여러 번 저장해도 한 번만) */
+function savedPop(t='✓ 저장되었어요'){const now=Date.now();if(now-(savedPop._t||0)<1200)return;savedPop._t=now;
+  const el=document.createElement('div');el.className='savedpop';el.textContent=t;document.body.append(el);try{sfx.good()}catch{};setTimeout(()=>el.remove(),1500)}
+/* 구글 시트와 주고받는 동안 화면 맨 위에 파란 줄이 지나가요 (0.25초 넘게 걸릴 때만) */
+function netBusy(d){netBusy.n=Math.max(0,(netBusy.n||0)+d);clearTimeout(netBusy._t);
+  if(netBusy.n>0)netBusy._t=setTimeout(()=>{if(!document.querySelector('.netbar'))document.body.append(Object.assign(document.createElement('div'),{className:'netbar'}))},250);
+  else document.querySelectorAll('.netbar').forEach(x=>x.remove())}
+function toast(t,ms=2200){if(/저장했어요$/.test(t)&&!/기기에만/.test(t))savedPop();const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,ms)}
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const hex = s=>Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join('');
 const sid = (cls,name)=>'s-'+hex(cls.trim()+'|'+name.trim()).slice(0,180);
@@ -565,7 +579,9 @@ function say(text,rate=.8){
 
 /* 음성 인식: 아티팩트 안에서는 dictation, 별도 웹에서는 브라우저 SpeechRecognition */
 const NativeSR = window.SpeechRecognition||window.webkitSpeechRecognition;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.opt,.tile,.sline');if(!b||b.disabled)return;b.classList.remove('tappop');void b.offsetWidth;b.classList.add('tappop');try{ac();sfx.tap()}catch{};setTimeout(()=>b.classList.remove('tappop'),500)},{passive:true});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.opt,.tile,.sline');if(!b||b.disabled)return;
+  /* 누른 자리에 동그라미가 퍼져요: 다음 화면으로 바로 넘어가도 눌린 게 보이게 */
+  const r=document.createElement('div');r.className='tapburst';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);setTimeout(()=>r.remove(),500);b.classList.remove('tappop');void b.offsetWidth;b.classList.add('tappop');try{ac();sfx.tap()}catch{};setTimeout(()=>b.classList.remove('tappop'),500)},{passive:true});
 let REC_FORCE=null;
 function stopRec(){try{CUR_SR&&CUR_SR.stop()}catch{};if(REC_FORCE){try{REC_FORCE()}catch{}}else if(!RS.on){try{DICT&&DICT.stop&&DICT.stop()}catch{}}}
 function recCountdown(box,sec=REC_SEC){let n=sec;const num=h('div',{class:'cd'},String(n));
@@ -658,10 +674,10 @@ const Store={
   mode:'local', db:null, ready:null, dbFailed:false, cache:null,
   init(){ if(!this.ready) this.ready=(async()=>{const db=await use('db');if(db){this.db=db;this.mode='db'}else if(SHEET_URL)this.mode='sheet'})(); return this.ready },
   /* 구글 시트 판: 학원 코드 + (선생님 기능은) 비밀번호로 요청 */
-  async api(action,extra){
+  async api(action,extra){netBusy(1);try{
     const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code:ls.get('acode')||'',pw:sessionStorage.getItem('tpw')||'',...(extra||{})})});
     const j=await r.json();if(!j.ok){const e=new Error(j.err||'fail');e.code=j.err;throw e}return j;
-  },
+  }finally{netBusy(-1)}},
   _pingP:null,_pingT:0,
   ping(maxAge=30000){ // 같은 내용을 여러 번 묻지 않도록: maxAge 안에 받은 것은 다시 쓰고, 받는 중이면 그걸 기다려요
     if(this._pingP&&Date.now()-this._pingT<maxAge)return this._pingP;
@@ -715,7 +731,7 @@ const Store={
         if(this.mode==='sheet'){if(!this.cache)await this.ping();o=this.cache.settings}}catch{}
     o=o||ls.get('settings')||{};SETTINGS={...DEFAULT_SETTINGS,...o};return SETTINGS},
   async setSettings(o){SETTINGS={...SETTINGS,...o};ls.set('settings',SETTINGS);
-    try{if(this.mode==='db')await this.db.doc('settings/app').set(SETTINGS);if(this.mode==='sheet'){await this.api('setSettings',{settings:SETTINGS});if(this.cache)this.cache.settings=SETTINGS}}catch{toast('구글 시트에 저장하지 못했어요')}},
+    try{if(this.mode==='db')await this.db.doc('settings/app').set(SETTINGS);if(this.mode==='sheet'){await this.api('setSettings',{settings:SETTINGS});if(this.cache)this.cache.settings=SETTINGS};savedPop()}catch{toast('구글 시트에 저장하지 못했어요')}},
   async roster(){await this.init();let o=null;
     try{if(this.mode==='db'){const s=await this.db.doc('settings/classes').get();if(s.exists)o=s.data()}
         if(this.mode==='sheet'){await this.ping();o=this.cache.roster}}catch{}
@@ -725,7 +741,7 @@ const Store={
     return ROSTER},
   async classes(){return (await this.roster()).list},
   async setRoster(list,students,modes){modes=modes||ROSTER.modes||{};ls.set('classes',list);ls.set('students',students);ls.set('modes',modes);ROSTER={list,students,modes};
-    try{if(this.mode==='db')await this.db.doc('settings/classes').set({list,students,modes});if(this.mode==='sheet'){await this.api('setRoster',{list,students,modes});if(this.cache)this.cache.roster={list,students,modes}}}catch{toast('구글 시트에 저장하지 못했어요')}},
+    try{if(this.mode==='db')await this.db.doc('settings/classes').set({list,students,modes});if(this.mode==='sheet'){await this.api('setRoster',{list,students,modes});if(this.cache)this.cache.roster={list,students,modes}};savedPop()}catch{toast('구글 시트에 저장하지 못했어요')}},
   /* ---- 리딩 교재 · 재시험 열기 · 선생님 계정 ---- */
   async books(){await this.init();let o=null;
     try{if(this.mode==='db'){const q=await this.db.collection('rbooks').get();o=q.docs.map(d=>d.data())}
@@ -735,15 +751,15 @@ const Store={
     const all=(o||[]).filter(b=>b&&b.id);RBOOKS=all.filter(b=>!isVocaBook(b));VBOOKS=all.filter(isVocaBook);buildRUnits();buildVUnits();return RBOOKS},
   async setBook(b){const list=(ls.get('rbooks')||[...RBOOKS,...VBOOKS]).filter(x=>x.id!==b.id);list.push(b);ls.set('rbooks',list);
     if(isVocaBook(b)){VBOOKS=[...VBOOKS.filter(x=>x.id!==b.id),b];buildVUnits()}else{RBOOKS=[...RBOOKS.filter(x=>x.id!==b.id),b];buildRUnits()}
-    try{if(this.mode==='db')await this.db.doc('rbooks/'+b.id).set(b);if(this.mode==='sheet'){await this.api('setBook',{book:b});if(this.cache)this.cache.books=[...RBOOKS,...VBOOKS]}}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
+    try{if(this.mode==='db')await this.db.doc('rbooks/'+b.id).set(b);if(this.mode==='sheet'){await this.api('setBook',{book:b});if(this.cache)this.cache.books=[...RBOOKS,...VBOOKS]};savedPop()}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
   async removeBook(id){ls.set('rbooks',(ls.get('rbooks')||[]).filter(x=>x.id!==id));RBOOKS=RBOOKS.filter(x=>x.id!==id);VBOOKS=VBOOKS.filter(x=>x.id!==id);buildRUnits();buildVUnits();
-    try{if(this.mode==='db')await this.db.doc('rbooks/'+id).delete();if(this.mode==='sheet'){await this.api('removeBook',{id});if(this.cache)this.cache.books=[...RBOOKS,...VBOOKS]}}catch{toast('구글 시트에서 지우지 못했어요')}},
+    try{if(this.mode==='db')await this.db.doc('rbooks/'+id).delete();if(this.mode==='sheet'){await this.api('removeBook',{id});if(this.cache)this.cache.books=[...RBOOKS,...VBOOKS]};savedPop('✓ 지웠어요')}catch{toast('구글 시트에서 지우지 못했어요')}},
   async unlocks(){await this.init();let o=null;
     try{if(this.mode==='db'){const s=await this.db.doc('settings/unlocks').get();if(s.exists)o=s.data()}
         if(this.mode==='sheet'){await this.ping(3000);o=this.cache.unlocks}}catch{} // 재시험 열림은 바로 보여야 해서 3초까지만 재사용
     UNLOCKS=o||ls.get('unlocks')||{};return UNLOCKS},
   async setUnlock(id,unit){const k=id+'|'+unit;UNLOCKS={...UNLOCKS,[k]:new Date().toISOString()};ls.set('unlocks',UNLOCKS);
-    try{if(this.mode==='db')await this.db.doc('settings/unlocks').set(UNLOCKS);if(this.mode==='sheet'){const j=await this.api('setUnlock',{id,unit});UNLOCKS=j.unlocks||UNLOCKS;if(this.cache)this.cache.unlocks=UNLOCKS}}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
+    try{if(this.mode==='db')await this.db.doc('settings/unlocks').set(UNLOCKS);if(this.mode==='sheet'){const j=await this.api('setUnlock',{id,unit});UNLOCKS=j.unlocks||UNLOCKS;if(this.cache)this.cache.unlocks=UNLOCKS};savedPop()}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
   /* 선생님 로그인: 원장님(전체 반) / 담당 선생님(맡은 반) */
   async auth(pw){
     if(this.mode==='sheet'){sessionStorage.setItem('tpw',pw);try{const j=await this.api('checkPw');return{role:j.role,name:j.name,classes:j.classes||[]}}catch(e){sessionStorage.removeItem('tpw');return null}}
@@ -754,7 +770,7 @@ const Store={
         if(this.mode==='sheet'){o=(await this.api('getTeachers')).teachers}}catch{}
     return o||ls.get('teachers')||[]},
   async setTeachers(list){ls.set('teachers',list);
-    try{if(this.mode==='db')await this.db.doc('settings/teachers').set({list});if(this.mode==='sheet')await this.api('setTeachers',{teachers:list})}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
+    try{if(this.mode==='db')await this.db.doc('settings/teachers').set({list});if(this.mode==='sheet')await this.api('setTeachers',{teachers:list});savedPop()}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
   /* 교재 음원 (단원마다 1개). 태블릿에 한 번 받아 두면 다음부터는 저장된 것을 씀 */
   async audio(book,n){const key=`${book}|${n}`;const url='/__sg_audio/'+encodeURIComponent(key);
     try{if('caches' in window){const c=await caches.open('sg-audio');const r=await c.match(url);if(r)return await r.json()}}catch{}
@@ -2693,6 +2709,7 @@ function viewVBooks(){
     h('p',{class:'muted',style:'margin:0'},'교재마다 Day별 단어를 넣어요. Day 하나는 앞 절반(1회차)과 뒤 절반(2회차)으로 자동으로 나뉘어요. 넣은 단어는 구글 시트에만 저장돼요.'),
     VBOOKS.length?h('div',{class:'steps'},...VBOOKS.map(b=>h('button',{class:'btn step',onclick:()=>viewVBookEdit(b)},h('span',{class:'n'},`Day ${(b.units||[]).length}개`),h('span',{},b.title),
       h('span',{class:'small muted'},`단어 ${(b.units||[]).reduce((a,x)=>a+(x.words||[]).length,0)}개`)))):h('div',{class:'panel muted'},'아직 보카 교재가 없어요. 아래 "+ 새 보카 교재"를 눌러 주세요.'),
+    h('div',{class:'note'},'📎 워드 · 엑셀 어휘 리스트 파일은 "+ 새 보카 교재"(또는 교재 이름)를 누르면 나오는 편집 화면의 "파일 올리기" 버튼으로 넣어요.'),
     h('button',{class:'btn primary',onclick:()=>{const t=prompt('새 보카 교재 이름 (예: 능률 VOCA 중등 기본)');if(!t||!t.trim())return;
       viewVBookEdit({id:'vb'+Date.now().toString(36),kind:'voca',title:t.trim(),units:[]})}},'+ 새 보카 교재'));
 }
