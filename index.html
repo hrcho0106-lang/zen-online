@@ -2623,7 +2623,7 @@ function buildRSheet(b,units,typ,shuf,withKey){
   const sheet=testSheet+(withKey?keySheet.replace('<div class="pg">','<div class="pg brk">'):'');
   const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&display=swap');
 body{margin:0;background:#fff;color:#111;font-family:Fredoka,Jua,"Malgun Gothic",sans-serif;font-synthesis-weight:none}
-.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:1.5px solid #D4D4D4;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:14mm 9mm 9mm}.brk{page-break-before:always;margin-top:6mm}
+.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:2px solid #888888;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:14mm 9mm 9mm}.brk{page-break-before:always;margin-top:6mm}
 .hd{position:relative;text-align:center;margin-bottom:0}.hd .wm{position:absolute;right:0;top:-8mm;height:20px}
 .t{font-size:21px;font-weight:700}.sub{font-size:12px;color:#444;margin-top:6px}
 .box{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border:1.2px solid #111;padding:10px 12px;font-size:13px;margin:9mm 0 6mm}
@@ -3059,7 +3059,7 @@ function printReport(cls,R,rows,TL){
 <h3>온라인 시험 결과</h3><table><thead><tr><th>날짜</th><th>이름</th><th>단원</th><th>점수</th><th>결과</th><th>틀린 단어</th></tr></thead><tbody>${tests||'<tr><td colspan="6">이 기간에 본 시험이 없어요</td></tr>'}</tbody></table></div>`;
   const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&family=Gowun+Dodum&display=swap');
 body{margin:0;background:#fff;color:#111;font-family:"Gowun Dodum","Malgun Gothic",sans-serif}
-.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:1.5px solid #D4D4D4;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:8mm 8mm}
+.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:2px solid #888888;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:8mm 8mm}
 .hd{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-direction:row-reverse;border-bottom:3px solid #F39A1E;padding-bottom:8px;margin-bottom:6px}.hd img{height:46px}
 .t{font-family:Jua,sans-serif;font-size:21px}.nm{font-size:13px;margin-top:4px}
 h3{font-family:Jua,sans-serif;font-weight:400;font-size:16px;margin:14px 0 6px}
@@ -3096,7 +3096,7 @@ function buildSheet(u){
 </div>`;
   const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&family=Gowun+Dodum&display=swap');
 body{margin:0;background:#fff;color:#111;font-family:Fredoka,Jua,"Malgun Gothic",sans-serif;font-synthesis-weight:none}
-.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:1.5px solid #D4D4D4;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:9mm 8mm}.brk{page-break-before:always}
+.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:2px solid #888888;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:9mm 8mm}.brk{page-break-before:always}
 .hd{display:flex;gap:14px;align-items:center;border-bottom:3px solid #F39A1E;padding-bottom:8px;margin-bottom:6px}.hd img{height:46px}
 .t{font-family:Jua,sans-serif;font-size:22px}.nm{font-size:14px;margin-top:4px;white-space:nowrap}
 h3{font-family:Jua,sans-serif;font-weight:400;font-size:21px;margin:22px 0 12px}
