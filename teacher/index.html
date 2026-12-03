@@ -14,7 +14,7 @@
 </head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Jua&family=Gowun+Dodum&family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Jua&family=Gowun+Dodum&family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;600;700;800&display=swap">
 <style>
 /* Layout: one-column app shell, a sticky top bar, big toy-like tap targets, word stage in the center */
 :root{
@@ -26,9 +26,10 @@
   --p-pink:#FFDCE7; --p-peach:#FFE4CF; --p-lemon:#FFF4BF; --p-mint:#D3F4E5; --p-sky:#D7EAFF; --p-lilac:#E9DEFF;
   --pd-pink:#F2B3C7; --pd-peach:#F5C4A0; --pd-lemon:#EBD67A; --pd-mint:#9EDDC2; --pd-sky:#A8CBF2; --pd-lilac:#C9B5F2;
   --dot:rgba(201,181,242,.35);
-  --f-display:"Jua","Gowun Dodum",system-ui,sans-serif;
-  --f-body:"Jua","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --f-word:"Andika","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;
+  /* 2026-12-03 Jen: 글씨가 삭막해요 → 앱 전체 동글동글 통통한 글씨 (영어 Fredoka, 한글 Jua) */
+  --f-display:"Fredoka","Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-body:"Fredoka","Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-word:"Fredoka","Andika","Comic Sans MS",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#211C33; --panel:#2B2542; --ink:#F3EEFF; --muted:#BDB4D6; --line:#3F3760;
@@ -216,7 +217,7 @@ td.name{text-align:left}
   --bg:#F4F3EE; --panel:#FFFFFF; --ink:#1E2330; --muted:#6B7280; --line:#E2E0D8; --chip:#F3F2EC;
   --blue:#1F5FBF; --blue-soft:#E6EEFB; --blue-line:#C9D9F4; --green:#1E8A4C; --head:#F8F7F3;
   --good:#1E8A4C; --good-bg:#E3F4EA; --bad:#C0392B; --bad-bg:#FBE7E4; --shadow:none;
-  --f-clean:"Inter","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-clean:"Fredoka","Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#17191F; --panel:#20232B; --ink:#ECEEF2; --muted:#A3A9B6; --line:#343844; --chip:#2A2E38;
@@ -230,6 +231,7 @@ body{background:var(--bg)!important;background-image:none!important}
 body[data-app="rd"]{--f-display:var(--f-clean);--f-body:var(--f-clean);--f-word:var(--f-clean)}
 body[data-app="rd"] h1,body[data-app="rd"] h2,body[data-app="rd"] h3{font-weight:700}
 body[data-app="rd"] label{font-weight:600}
+body{font-synthesis-weight:none} /* 한글 Jua는 굵기가 하나라 가짜 굵게 만들지 않아요 */
 body[data-app="rd"] td,body[data-app="rd"] b{font-weight:inherit}
 body[data-app="rd"] b,body[data-app="rd"] strong{font-weight:700}
 .top{background:var(--panel);border-bottom:1px solid var(--line);border-image:none}
@@ -339,15 +341,15 @@ body[data-app="rd"] .meaning .pos{color:var(--muted);font-size:.6em}
 .stage.compact .bigscore{font-size:28px!important}
 /* 누르면 톡 튀어나오는 버튼 */
 button,.opt,.tile,.sline,.tab,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.tapburst{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid #FF8FB1;background:rgba(255,143,177,.18);pointer-events:none;z-index:60;animation:tapburst .45s ease-out forwards}
-@keyframes tapburst{0%{transform:scale(.4);opacity:1}100%{transform:scale(4.5);opacity:0}}
+.tapburst{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid #FF8FB1;background:rgba(255,143,177,.18);pointer-events:none;z-index:60;animation:tapburst .5s ease-out forwards;border-width:4px}
+@keyframes tapburst{0%{transform:scale(.4);opacity:1}100%{transform:scale(6);opacity:0}}
 .savedpop{position:fixed;left:50%;top:42%;z-index:70;background:#1F8A4C;color:#fff;font:700 26px/1.2 var(--f-clean);padding:18px 30px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;animation:savedpop 1.45s ease-out forwards}
 @keyframes savedpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(.96)}}
 .netbar{position:fixed;left:0;top:0;height:5px;width:100%;z-index:80;pointer-events:none;background:linear-gradient(90deg,#1F5FBF,#FF8FB1);background-size:35% 100%;background-repeat:no-repeat;animation:netbar .9s linear infinite}
 @keyframes netbar{0%{background-position:-50% 0}100%{background-position:150% 0}}
 .tappop{animation:tapPop .48s ease-out}
 button:active:not(:disabled),.opt:active,.tile:active{transform:scale(.88)}
-@keyframes tapPop{0%{transform:scale(1)}18%{transform:scale(.84,.8)}42%{transform:scale(1.16,1.12)}62%{transform:scale(.95,.97)}80%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes tapPop{0%{transform:scale(1)}16%{transform:scale(.8,.74)}40%{transform:scale(1.22,1.18)}60%{transform:scale(.93,.95)}78%{transform:scale(1.06)}100%{transform:scale(1)}}
 .btn,.opt,.tile,.tab,.steppill,.speak,.mic,.hearts-chip{transition:box-shadow .15s}
 /* Good! / Excellent! */
 .praise{position:fixed;left:50%;top:78px;z-index:40;pointer-events:none;font:400 64px/1 "Jua",var(--f-clean);color:#1F8A4C;-webkit-text-stroke:2px #fff;paint-order:stroke;text-shadow:0 4px 14px rgba(0,0,0,.18);animation:praise 1.1s ease-out forwards}
@@ -430,6 +432,38 @@ html:has(body[data-app="home"]),body[data-app="home"]{background:#f5ede2!importa
 .practicebtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#fff3e3!important;border:1.5px dashed #f5b45f!important;padding:12px 16px!important}
 .practicebtn .small{color:#8a6a4a}
 @media (max-width:360px){.btn.apptile .appsub{display:none}.btn.apptile{min-height:112px}}
+
+/* 2026-12-03 선생님 화면: 반·학생 카드, 반마다 정하기 표, 저장 실패 빨간 팝업 */
+.savedpop.err{background:#D9364F}
+.rboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.rb-card{background:#fffdf9;border:1.5px solid #eadfce;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 0 #eee3d3}
+.rb-head{display:flex;align-items:center;gap:8px}.rb-head b{font-size:17px}
+.rb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rb-chip{display:inline-flex;align-items:center;gap:2px;background:#fff3e3;border:1px solid #f3c991;border-radius:999px;padding:4px 4px 4px 12px;font-weight:700;font-size:15px}
+.rb-x{border:0;background:transparent;color:#b06a2a;font-size:17px;line-height:1;width:26px;height:26px;border-radius:50%;cursor:pointer}
+.rb-x:hover{background:#ffe2bf}
+.rb-add{display:inline-flex;align-items:center;background:#fff;border:1.5px dashed #d9c3a5;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;cursor:pointer;color:#6b4a2e}
+.rb-add:hover{background:#fff3e3}
+.rb-in{flex:1;min-width:0;font-size:16px;padding:8px 10px;border:1.5px solid #e2d4c0;border-radius:12px}
+.rb-jc{border-top:1px dashed #e6d8c4;padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.rb-new{background:transparent;border:2px dashed #e2d4c0;box-shadow:none;justify-content:center}
+.mtable{width:100%;border-collapse:separate;border-spacing:0;min-width:1060px}
+.mtable td.bk{width:250px}.mtable td.vc{width:380px}
+.mtable .bkst{display:flex;flex-direction:column;gap:6px;min-width:240px}.mtable .bkst select{display:block;width:100%;max-width:none;box-sizing:border-box}
+.mtable th{background:#f7efe4;color:#6b4a2e;font-size:14px;padding:10px 8px;text-align:center;white-space:nowrap}
+.mtable th:first-child{text-align:left;border-top-left-radius:12px}.mtable th:last-child{border-top-right-radius:12px}
+.mtable td{border-bottom:1px solid #eee3d3;padding:10px 8px;vertical-align:middle}
+.mtable td.ck{text-align:center;width:72px}
+.mtable td.cn{font-weight:800;font-size:16px;white-space:nowrap}
+.mtable td select{width:100%;margin:2px 0}
+.mck{width:40px;height:40px;border-radius:12px;border:2px solid #d9c3a5;background:#fff;font-size:22px;font-weight:900;color:#fff;cursor:pointer}
+.mck.on{background:#f89d2b;border-color:#e08a1c;box-shadow:0 2px 0 #d9801a}
+.mtable .vd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.mtable td.vc .stack{min-width:340px}
+.mtable .vd .btn.sm{padding:4px 8px;font-size:14px;min-width:34px}
+.mtable input[type=date]{font-size:15px;padding:6px 8px;border:1.5px solid #e2d4c0;border-radius:10px;cursor:pointer}
+.mtable input.sday{width:64px;font-size:15px;padding:6px 8px;border:1.5px solid #e2d4c0;border-radius:10px}
+.rec-cls{display:flex;flex-wrap:wrap;gap:6px}
+.rec-cls .tab.on{background:#f89d2b;border-color:#f89d2b;color:#fff}
 </style>
 
 <div id="app"></div>
@@ -536,13 +570,15 @@ const sample = (a,n)=>shuffle(a).slice(0,n);
 const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const today = ()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 /* 저장되면 가운데에 초록 "✓ 저장되었어요"가 톡 튀어나와요 (짧은 사이에 여러 번 저장해도 한 번만) */
-function savedPop(t='✓ 저장되었어요'){const now=Date.now();if(now-(savedPop._t||0)<1200)return;savedPop._t=now;
+function savedPop(t='✓ 저장되었습니다'){const now=Date.now();if(now-(savedPop._t||0)<1200)return;savedPop._t=now;
   const el=document.createElement('div');el.className='savedpop';el.textContent=t;document.body.append(el);try{sfx.good()}catch{};setTimeout(()=>el.remove(),1500)}
+/* 저장이 안 되면 가운데에 빨간 팝업 (학원 앱과 같아요) */
+function errPop(t='저장하지 못했어요'){const el=document.createElement('div');el.className='savedpop err';el.textContent='✕ '+t;document.body.append(el);setTimeout(()=>el.remove(),2200)}
 /* 구글 시트와 주고받는 동안 화면 맨 위에 파란 줄이 지나가요 (0.25초 넘게 걸릴 때만) */
 function netBusy(d){netBusy.n=Math.max(0,(netBusy.n||0)+d);clearTimeout(netBusy._t);
   if(netBusy.n>0)netBusy._t=setTimeout(()=>{if(!document.querySelector('.netbar'))document.body.append(Object.assign(document.createElement('div'),{className:'netbar'}))},250);
   else document.querySelectorAll('.netbar').forEach(x=>x.remove())}
-function toast(t,ms=2200){if(/저장했어요$/.test(t)&&!/기기에만/.test(t))savedPop();const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,ms)}
+function toast(t,ms=2200){if(/저장했어요$/.test(t)&&!/기기에만/.test(t))savedPop();else if(/(저장하|지우|가져오|연결하)지 못했어요|못 가져왔어요/.test(t))errPop(t.replace(/^✕\s*/,''));const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,ms)}
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const hex = s=>Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join('');
 const sid = (cls,name)=>'s-'+hex(cls.trim()+'|'+name.trim()).slice(0,180);
@@ -759,7 +795,9 @@ const Store={
     await this.init();
     try{
       if(this.mode==='db'){const q=await this.db.collection('progress').get();return q.docs.map(d=>d.data())}
-      if(this.mode==='sheet'){if(this._all&&Date.now()-this._allT<30000)return this._all;await this.flush();const recs=(await this.api('all')).recs;this._all=recs;this._allT=Date.now();return recs}
+      if(this.mode==='sheet'){if(this._all&&Date.now()-this._allT<30000)return this._all;
+        if(this._all&&Date.now()-this._allT<600000){if(!this._allBg)this._allBg=(async()=>{try{await this.flush();const r2=(await this.api('all')).recs;this._all=r2;this._allT=Date.now()}catch{}finally{this._allBg=null}})();return this._all}
+        await this.flush();const recs=(await this.api('all')).recs;this._all=recs;this._allT=Date.now();return recs}
     }catch(e){if(this.mode==='sheet')toast('구글 시트에서 기록을 못 가져왔어요. 이 기기 기록만 보여요')}
     return (ls.get('rec:index')||[]).map(id=>ls.get('rec:'+id)).filter(Boolean);
   },
@@ -777,21 +815,23 @@ const Store={
     try{if(this.mode==='db'){const s=await this.db.doc('settings/classes').get();if(s.exists)o=s.data()}
         if(this.mode==='sheet'){if(!this._swr())await this.ping();o=this.cache.roster}}catch{}
     o=o||{list:ls.get('classes')||[],students:ls.get('students')||{},modes:ls.get('modes')||{}};ROSTER={list:o.list||[],students:o.students||{},modes:o.modes||{}};
+    if(!ROSTER.list.includes(TRY_PH))ROSTER={list:[...ROSTER.list,TRY_PH],students:{...ROSTER.students,[TRY_PH]:[TRY_NAME]},modes:{...ROSTER.modes,[TRY_PH]:{app:'phonics'}}};
+    if(!ROSTER.list.includes(TRY_CLS))ROSTER={list:[...ROSTER.list,TRY_CLS],students:{...ROSTER.students,[TRY_CLS]:[TRY_NAME]},modes:{...ROSTER.modes,[TRY_CLS]:{app:'reading',book:RBOOKS[0]?.id||'',voca:{book:VBOOKS[0]?.id||''}}}};
     if(window.SG_DEMO_READING_CLASS&&!ROSTER.list.some(c=>(ROSTER.modes[c]||{}).app==='reading')&&RBOOKS.length){const c=window.SG_DEMO_READING_CLASS;ROSTER={...ROSTER,list:[...ROSTER.list,c],modes:{...ROSTER.modes,[c]:{app:'reading',book:RBOOKS[0].id}}}}
     if(window.SG_DEMO_STUDENTS){const D=window.SG_DEMO_STUDENTS;if(window.SG_DEMO_PHONICS_CLASS&&!ROSTER.list.some(c=>(ROSTER.modes[c]||{app:'phonics'}).app!=='reading')){ROSTER={...ROSTER,list:[...ROSTER.list,window.SG_DEMO_PHONICS_CLASS]}}const st={...ROSTER.students};Object.keys(D).forEach(c=>{if(ROSTER.list.includes(c)&&!(st[c]||[]).length)st[c]=D[c]});ROSTER={...ROSTER,students:st}}
     return ROSTER},
   async classes(){return (await this.roster()).list},
   async setRoster(list,students,modes){modes=modes||ROSTER.modes||{};ls.set('classes',list);ls.set('students',students);ls.set('modes',modes);ROSTER={list,students,modes};
-    try{if(this.mode==='db')await this.db.doc('settings/classes').set({list,students,modes});if(this.mode==='sheet'){await this.api('setRoster',{list,students,modes});if(this.cache)this.cache.roster={list,students,modes}};savedPop()}catch{toast('구글 시트에 저장하지 못했어요')}},
+    try{if(this.mode==='db')await this.db.doc('settings/classes').set({list,students,modes});if(this.mode==='sheet'){await this.api('setRoster',{list,students,modes});if(this.cache)this.cache.roster={list,students,modes}};savedPop();return true}catch{toast('구글 시트에 저장하지 못했어요');return false}},
   /* ---- 리딩 교재 · 재시험 열기 · 선생님 계정 ---- */
   async books(){await this.init();let o=null;
     try{if(this.mode==='db'){const q=await this.db.collection('rbooks').get();o=q.docs.map(d=>d.data())}
         if(this.mode==='sheet'){if(!this._swr())await this.ping();o=this.cache.books}}catch{}
     if(!o||!o.length)o=ls.get('rbooks');
     if((!o||!o.length)&&window.SG_READING_SEED)o=window.SG_READING_SEED;
-    const all=(o||[]).filter(b=>b&&b.id);RBOOKS=all.filter(b=>!isVocaBook(b));VBOOKS=all.filter(isVocaBook);buildRUnits();buildVUnits();return RBOOKS},
+    const all=(o||[]).filter(b=>b&&b.id).sort(bookOrder);RBOOKS=all.filter(b=>!isVocaBook(b));VBOOKS=all.filter(isVocaBook);buildRUnits();buildVUnits();return RBOOKS},
   async setBook(b){const list=(ls.get('rbooks')||[...RBOOKS,...VBOOKS]).filter(x=>x.id!==b.id);list.push(b);ls.set('rbooks',list);
-    if(isVocaBook(b)){VBOOKS=[...VBOOKS.filter(x=>x.id!==b.id),b];buildVUnits()}else{RBOOKS=[...RBOOKS.filter(x=>x.id!==b.id),b];buildRUnits()}
+    if(isVocaBook(b)){VBOOKS=[...VBOOKS.filter(x=>x.id!==b.id),b].sort(bookOrder);buildVUnits()}else{RBOOKS=[...RBOOKS.filter(x=>x.id!==b.id),b].sort(bookOrder);buildRUnits()}
     try{if(this.mode==='db')await this.db.doc('rbooks/'+b.id).set(b);if(this.mode==='sheet'){await this.api('setBook',{book:b});if(this.cache)this.cache.books=[...RBOOKS,...VBOOKS]};savedPop()}catch{toast('구글 시트에 저장하지 못했어요');return false}return true},
   async removeBook(id){ls.set('rbooks',(ls.get('rbooks')||[]).filter(x=>x.id!==id));RBOOKS=RBOOKS.filter(x=>x.id!==id);VBOOKS=VBOOKS.filter(x=>x.id!==id);buildRUnits();buildVUnits();
     try{if(this.mode==='db')await this.db.doc('rbooks/'+id).delete();if(this.mode==='sheet'){await this.api('removeBook',{id});if(this.cache)this.cache.books=[...RBOOKS,...VBOOKS]};savedPop('✓ 지웠어요')}catch{toast('구글 시트에서 지우지 못했어요')}},
@@ -977,7 +1017,7 @@ function topbar(){
     S.rec&&ph?h('span',{id:'topBuddyWrap'},buddy('happy',38)):null,
     h('div',{class:'who'},
       S.rec?h('button',{class:'hearts-chip',onclick:()=>{sfx.tap();viewHearts()},'aria-label':'내 하트'},'❤️ ',h('b',{},heartsOf(S.rec).bal)):null,
-      S.rec?h('span',{class:'whoname'},`${S.rec.name} 학생`):null,
+      S.rec?h('span',{class:'whoname'},`${/학생$/.test(S.rec.name)?S.rec.name.replace(/\s*학생$/,"")+" ":S.rec.name+" "}학생`):null,
       S.rec?h('button',{class:'btn sm',onclick:exitStudent},'나가기'):TEACHER?h('button',{class:'btn sm',onclick:teacherLogout},'로그아웃'):null)));
 }
 function stepPills(back){
@@ -1043,6 +1083,9 @@ async function viewLogin(){S.curStep=null;TEACHER_QUIET=false;S.phBook=null;S.cu
       APP_KIND==='student'?null:h('button',{class:'btn home-tbtn',onclick:teacherGate},'선생님 화면')),
     h('p',{class:'home-foot'},'English is Fun!')));
 }
+/* 로그인 빠르게: 반·이름이 정해지면 시작하기를 누르기 전에 기록을 미리 받아 둬요 (20초) */
+const PRELOAD=new Map();
+function preload(cls,name){try{if(!cls||!name)return;const id=sid(cls,name);if(PRELOAD.has(id))return;PRELOAD.set(id,Store.load(id).catch(()=>null));setTimeout(()=>PRELOAD.delete(id),20000)}catch{}}
 async function viewLoginClass(appKind){
   S.curStep=null;setTheme(appKind==='phonics'?'ph':'rd');const APPN={phonics:'파닉스',reading:'리딩',voca:'보카'};
   const last=ls.get('lastLogin')||{};
@@ -1053,7 +1096,7 @@ async function viewLoginClass(appKind){
     sfx.good();ls.set('lastLogin',{cls,name});startBtn.disabled=true;startBtn.textContent='들어가는 중…'; // 누르자마자 바로 보이게
     const id=sid(cls,name);
     await Store.settings();
-    S.rec=(await Store.load(id))||{id,cls,name,units:{},corner:{}};
+    S.rec=(await (PRELOAD.get(id)||Store.load(id)))||{id,cls,name,units:{},corner:{}};PRELOAD.clear();
     S.rec.cls=cls;S.rec.name=name;S.rec.corner=S.rec.corner||{};addLog({login:1});Store.save(S.rec);
     S.appKind=appKind;if(appKind==='voca')viewVocaHome();else if(classMode(cls).app==='reading'){await Store.unlocks();viewReadHome();const root=app.firstElementChild;Store.onFresh=()=>Store.unlocks().then(()=>{if(root.isConnected&&S.curUnit==null)viewReadHome()})}else viewHome();
   };
@@ -1081,11 +1124,12 @@ async function viewLoginClass(appKind){
         const nm2=(ROSTER.students&&ROSTER.students[cls]&&ROSTER.students[cls].length)?ROSTER.students[cls]:names;const hit=nm2.find(n=>n.replace(/\s+/g,'')===v.replace(/\s+/g,''))||nm2.find(n=>nk(n)===nk(v));if(!hit){sfx.bad();msg.textContent='우리 반에 없는 이름이에요. 반과 이름을 다시 확인해요.';msg.style.color='var(--bad)';inp.classList.remove('no');void inp.offsetWidth;inp.classList.add('no');inp.select();return}
         go(cls,hit)};
       inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryGo()}});
+      const pre=()=>{const v=inp.value.trim();if(!v)return;const nm2=(ROSTER.students&&ROSTER.students[cls])||names;const hit=nm2.find(n=>n.replace(/\s+/g,'')===v.replace(/\s+/g,''))||nm2.find(n=>nk(n)===nk(v));if(hit)preload(cls,hit)};inp.addEventListener('input',pre);setTimeout(pre,0);
       startBtn.disabled=false;startBtn.onclick=tryGo;
       namePart.replaceChildren(h('label',{for:'nm'},'② 내 이름을 써요'),inp,msg,startBtn);setTimeout(()=>{try{inp.focus()}catch{}},50);return;
     }
     nmSel.replaceChildren(h('option',{value:''},'이름을 골라요 ▼'),...names.map(n=>h('option',{value:n,selected:last.cls===cls&&last.name===n?true:null},n)));
-    const upd=()=>{startBtn.disabled=!nmSel.value};nmSel.onchange=()=>{sfx.tap();upd()};upd();
+    const upd=()=>{startBtn.disabled=!nmSel.value;if(nmSel.value)preload(cls,nmSel.value)};nmSel.onchange=()=>{sfx.tap();upd()};upd();
     startBtn.onclick=()=>go(cls,nmSel.value);
     namePart.replaceChildren(h('label',{for:'nmSel'},'② 내 이름을 골라요'),nmSel,startBtn);
   };
@@ -1948,7 +1992,8 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
   let dayVal=ls.get('t:day')||today();let unitVal=ls.get('t:unit')||'';
   const dayInp=h('input',{type:'date',value:dayVal,onchange:e=>{dayVal=e.target.value||today();ls.set('t:day',dayVal);drawRec()}});
   const unitSel=h('select',{onchange:e=>{unitVal=e.target.value;ls.set('t:unit',unitVal);drawRec()}});
-  const clsSel=h('select',{id:'tcls','aria-label':'반 고르기',onchange:e=>{curCls=e.target.value;ls.set('t:cls',curCls);drawRec()}},...classes.map(c=>h('option',{value:c,selected:c===curCls?true:null},c)));
+  /* 2026-12-03 반을 버튼으로 눌러서 골라요 */
+  const clsSel=h('div',{class:'rec-cls',role:'tablist','aria-label':'반 고르기'},...classes.map(c=>h('button',{class:'tab'+(c===curCls?' on':''),'data-rc':c,onclick:e=>{curCls=c;ls.set('t:cls',c);clsSel.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===e.currentTarget));drawRec()}},c)));
   let sub=ls.get('t:sub')||'day';
   const subBtns=h('span',{class:'toolbar'});const extra=h('span',{class:'toolbar'});const recBox=h('div',{class:'stack'});
   /* 리딩+보카 반은 위의 '리딩 기록 / 보카 기록' 버튼으로 어느 쪽을 볼지 골라요 */
@@ -2018,7 +2063,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
     else if(sub==='period'){drawPeriod();recBox.replaceChildren(ptabs,pnav,pcards,ptable,h('p',{class:'small muted',style:'margin:0'},'이름을 누르면 그 학생의 날짜별 기록이 나와요. 흐린 줄은 이 기간에 접속하지 않은 학생이에요.'),ptests)}
     else{draw();recBox.replaceChildren(btabs,table)}
   };
-  const paneRec=h('div',{class:'stack'},h('div',{class:'panel stack'},h('div',{class:'toolbar'},clsSel,subBtns,extra,h('span',{class:'spacer'}),h('button',{class:'btn sm',onclick:()=>{viewTeacher.fresh=true;viewTeacher()}},'새로고침')),recBox),detail);
+  const paneRec=h('div',{class:'stack'},h('div',{class:'panel stack'},clsSel,h('div',{class:'toolbar'},subBtns,extra,h('span',{class:'spacer'}),h('button',{class:'btn sm',onclick:()=>{viewTeacher.fresh=true;viewTeacher()}},'새로고침')),recBox),detail);
   const paneBooks=()=>h('div',{class:'panel stack'},h('h2',{},'리딩 교재'),
     RBOOKS.length?h('div',{class:'tblwrap'},h('table',{},h('thead',{},h('tr',{},h('th',{},'교재'),h('th',{},'단원 수'),h('th',{},'단어 수'))),h('tbody',{},...RBOOKS.map(b=>h('tr',{},h('td',{},b.title),h('td',{},String((b.units||[]).length)),h('td',{},String((b.units||[]).reduce((a,u)=>a+(u.words||[]).length,0)))))))):h('div',{class:'muted'},'아직 리딩 교재가 없어요.'),
     h('button',{class:'btn primary',style:'align-self:flex-start',onclick:viewBooks},'교재 · 본문 · 음원 넣기 / 고치기'),
@@ -2028,6 +2073,9 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
     h('button',{class:'btn primary',style:'align-self:flex-start',onclick:viewVBooks},'보카 Day별 단어 넣기 / 고치기'));
   const paneClass=()=>h('div',{class:'stack'},
       h('div',{class:'panel stack'},h('h2',{},'반 · 학생 명단'),
+        h('p',{class:'muted small',style:'margin:0'},canAll?'반마다 학생 이름을 넣거나 × 로 빼요. "학원 앱 명단 가져오기"를 누르면 학원 앱 학생 이름을 눌러서 넣을 수 있어요. 다 고치면 "명단 저장"을 눌러요.':'맡은 반의 학생을 넣거나 빼요. 다 고치면 "명단 저장"을 눌러요.'),
+        rosterBoard(RO,canAll,editCls,()=>pane.replaceChildren(paneClass()))),
+      h('details',{class:'panel'},h('summary',{style:'cursor:pointer;font-weight:800'},'글로 한꺼번에 고치기 · 엑셀 명단 올리기 (예전 방식)'),h('div',{class:'stack',style:'margin-top:10px'},
         h('p',{class:'muted small',style:'margin:0'},canAll?'한 줄에 한 반씩, "반 이름: 학생, 학생" 으로 적어요. 적어 두면 학생은 반과 이름을 드롭다운에서 골라 들어가요. 줄을 지우면 그 반이 없어져요.':'맡은 반의 학생 이름을 고칠 수 있어요. "반 이름: 학생, 학생" 모양은 그대로 두고 이름만 고쳐요. 반을 새로 만들거나 지우는 것은 원장님이나 모든 반 선생님이 해요.'),canAll?rosterImport():null,clsEdit,
         h('button',{class:'btn primary',style:'align-self:flex-start',onclick:async()=>{
           const list=[],students={};
@@ -2036,7 +2084,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
           if(canAll){const mods={...(RO.modes||{})};Object.keys(PEND).forEach(c=>{if(list.includes(c))mods[c]=PEND[c]});RO.modes=mods;await Store.setRoster(list,students,RO.modes);RO.list=list;RO.students=students;pane.replaceChildren(paneClass());toast(`반 ${list.length}개, 학생 ${Object.values(students).reduce((a,x)=>a+x.length,0)}명을 저장했어요`);return}
           const bad=list.filter(c=>!editCls.includes(c));if(bad.length){toast(`${bad.join(', ')} 반은 고칠 수 없어요. 맡은 반만 고쳐요`);return}
           const st={...RO.students};editCls.forEach(c=>{if(list.includes(c))st[c]=students[c]});RO.students=st;
-          await Store.setRoster(RO.list,st,RO.modes);toast('맡은 반 명단을 저장했어요')}},'명단 저장')),
+          await Store.setRoster(RO.list,st,RO.modes);toast('맡은 반 명단을 저장했어요')}},'명단 저장'))),
       classModePanel(RO,canAll?RO.list:editCls),
       isDir?teacherPanel(classes):h('div',{class:'panel muted small'},'선생님 계정(비밀번호)은 원장님만 만들고 고칠 수 있어요.'));
   const panePrint=()=>h('div',{class:'panel stack'},h('h2',{},'종이 단어시험'),h('p',{class:'muted',style:'margin:0'},'한 과만 골라도 되고, 여러 과를 체크하면 합쳐서 A4 시험지 한 장(답지 포함)으로 만들어요.'),
@@ -2065,6 +2113,8 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
    리딩 (브릭스 등): 단어 4단계 + 본문 쉐도잉 3회 + 단어 테스트
    교재 내용은 선생님 화면에서 넣고, 구글 시트에만 저장돼요 (공개 주소에는 없음)
    ========================================================= */
+/* 교재는 이름의 번호순 (예: 논픽션 100-2 → 논픽션 170-1) */
+const bookOrder=(a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ko',{numeric:true});
 let RBOOKS=[],RUNITS=[],UNLOCKS={},ROSTER={list:[],students:{},modes:{}},TEACHER=null;
 const POS_RE=/^\s*((?:n|v|adj|adv|phr|pro|pron|prep|conj|int|aux|det|num)\.(?:\s*\/\s*(?:n|v|adj|adv)\.)?)\s*(.*)$/;
 function posSplit(m){const x=POS_RE.exec(m||'');return x?{pos:x[1],ko:x[2].trim()}:{pos:'',ko:String(m||'').trim()}}
@@ -2078,7 +2128,16 @@ function buildRUnits(){
   })});
 }
 const findUnit=id=>UNITS.find(x=>x.id===id)||RUNITS.find(x=>x.id===id)||VUNITS.find(x=>x.id===id);
-const classMode=cls=>(ROSTER.modes||{})[cls]||{app:'phonics'};
+/* 2026-12-03 Jen: 아무것도 안 넣어도 바로 해 볼 수 있게 '체험반 · 체험 학생'이 늘 있어요 (리딩 + 보카, 교재는 첫 교재) */
+const TRY_CLS='체험반',TRY_NAME='체험 학생',TRY_PH='체험반 (파닉스)';
+/* 체험반에서는 교재를 바로 바꿔 가며 해 볼 수 있어요 (저장 안 해요, 이 화면에서만) */
+function tryBookSel(kind){if(!S.rec||S.rec.cls!==TRY_CLS)return null;const L=kind==='voca'?VBOOKS:RBOOKS;if(!L.length)return null;
+  const m=classMode(TRY_CLS);const cur=kind==='voca'?(m.voca||{}).book:m.book;
+  return h('div',{class:'row',style:'gap:8px;align-items:center;margin-top:6px'},h('span',{class:'small muted'},'🧪 체험 교재'),
+    h('select',{'aria-label':'체험 교재 바꾸기',onchange:e=>{const v=e.target.value;const mm={...classMode(TRY_CLS)};if(kind==='voca')mm.voca={...(mm.voca||{}),book:v};else mm.book=v;ROSTER={...ROSTER,modes:{...ROSTER.modes,[TRY_CLS]:mm}};sfx.tap();kind==='voca'?viewVocaHome():viewReadHome()}},
+      ...L.map(b=>h('option',{value:b.id,selected:b.id===cur?true:null},b.title))))}
+const classMode=cls=>{const m=(ROSTER.modes||{})[cls]||{app:'phonics'};
+  if(cls===TRY_CLS){if(m.app==='reading'&&!m.book&&RBOOKS[0])m.book=RBOOKS[0].id;if(m.voca&&!m.voca.book&&VBOOKS[0])m.voca.book=VBOOKS[0].id}return m};
 const goHome=()=>S.rec&&(S.appKind==='voca'||classMode(S.rec.cls).app==='voca')?viewVocaHome():S.rec&&classMode(S.rec.cls).app==='reading'?viewReadHome():viewHome();
 const readPass=()=>SETTINGS.readPass||PASS_TEST;
 const STEPS_READ=[
@@ -2426,7 +2485,7 @@ function viewReadHome(){S.curStep=null;S.curUnit=null;
   const {bal}=heartsOf(S.rec);const goal=SETTINGS.heartGoal;
   screen(()=>{S.rec=null;viewLogin()},
     h('div',{class:'panel',style:'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap'},
-      h('div',{},h('h1',{},`${S.rec.name} 학생, 안녕하세요!`),h('div',{class:'muted'},b?`${S.rec.cls} · ${b.title}`:S.rec.cls)),
+      h('div',{},h('h1',{},`${/학생$/.test(S.rec.name)?S.rec.name.replace(/\s*학생$/,"")+" ":S.rec.name+" "}학생, 안녕하세요!`),h('div',{class:'muted'},b?`${S.rec.cls} · ${b.title}`:S.rec.cls),tryBookSel('reading')),
       h('div',{class:'row'},h('button',{class:'btn blue',onclick:()=>{sfx.tap();viewMyLog()}},'📅 내 기록'),
         h('button',{class:'btn'+(bal>=goal?' primary':''),onclick:()=>{sfx.tap();viewHearts()}},bal>=goal?'🎟️ 뽑기판 쿠폰!':`❤️ 하트 ${Math.min(bal,goal)} / ${goal}`))),
     h('div',{class:'muted small'},todaySummary()),
@@ -2532,10 +2591,10 @@ function viewRPrint(){
   let bid=ls.get('t:rbook')||RBOOKS[0].id;if(!RBOOKS.some(b=>b.id===bid))bid=RBOOKS[0].id;
   const pick=new Set();const box=h('div',{class:'stack'});
   const draw=()=>{const b=RBOOKS.find(x=>x.id===bid);const us=RUNITS.filter(u=>u.rbook===b);
-    const typ=h('select',{id:'rtyp'},h('option',{value:'en'},'뜻 보고 영어 쓰기'),h('option',{value:'ko'},'영어 보고 뜻 쓰기'),h('option',{value:'mix'},'두 가지 섞기'));
+    const typ=h('select',{id:'rtyp'},h('option',{value:'en'},'뜻 보고 영어 쓰기'),h('option',{value:'both'},'철자 쓰기 + 뜻 쓰기 둘 다'),h('option',{value:'ko'},'영어 보고 뜻 쓰기'),h('option',{value:'mix'},'두 가지 섞기'));
     const shuf=h('input',{type:'checkbox',id:'rshuf',checked:true}),key=h('input',{type:'checkbox',id:'rkey',checked:true});
     box.replaceChildren(
-      h('div',{class:'tabs'},...RBOOKS.map(x=>h('button',{class:'tab'+(x.id===bid?' on':''),onclick:()=>{bid=x.id;ls.set('t:rbook',bid);pick.clear();draw()}},x.title))),
+      h('label',{for:'rbsel'},'교재'),h('select',{id:'rbsel',class:'bigsel',onchange:e=>{bid=e.target.value;ls.set('t:rbook',bid);pick.clear();draw()}},...RBOOKS.map(x=>h('option',{value:x.id,selected:x.id===bid?true:null},x.title))),
       unitChecks(us,pick,u=>`${u.title}${u.topic?' · '+u.topic:''} (${u.words.length})`),
       h('label',{for:'rtyp'},'문제 유형'),typ,
       h('label',{class:'row',style:'gap:8px'},shuf,'문제 순서 섞기'),h('label',{class:'row',style:'gap:8px'},key,'답지도 같이 만들기'),
@@ -2551,7 +2610,8 @@ function viewRPrint(){
 function buildRSheet(b,units,typ,shuf,withKey){
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let ws=units.flatMap(u=>u.words);if(shuf)ws=shuffle(ws);
-  const qs=ws.map((w,i)=>({w,t:typ==='mix'?(i%2?'ko':'en'):typ}));
+  /* both: 1부 뜻 보고 철자 쓰기 + 2부 영어 보고 뜻 쓰기 (같은 단어, 순서는 다시 섞어요) */
+  const qs=typ==='both'?[...ws.map(w=>({w,t:'en'})),...(shuf?shuffle(ws):ws).map(w=>({w,t:'ko'}))]:ws.map((w,i)=>({w,t:typ==='mix'?(i%2?'ko':'en'):typ}));
   const ut=units.map(u=>u.title).join(' + ');const title=`${ut} 단어 테스트`;
   const row=(q,i,ans)=>q.t==='en'
     ?`<div class="it"><b class="no">${i+1}.</b><span class="ko">${esc((q.w.pos?q.w.pos+' ':'')+q.w.ko)}</span><span class="ln">${ans?`<b class="an">${esc(q.w.w)}</b>`:''}</span></div>`
@@ -2561,8 +2621,8 @@ function buildRSheet(b,units,typ,shuf,withKey){
   const testSheet=`<div class="pg">${head(title,true)}<div class="q">${qs.map((q,i)=>row(q,i,false)).join('')}</div></div>`;
   const keySheet=`<div class="pg">${head('정답지 · '+title,false)}<div class="q">${qs.map((q,i)=>row(q,i,true)).join('')}</div></div>`;
   const sheet=testSheet+(withKey?keySheet.replace('<div class="pg">','<div class="pg brk">'):'');
-  const css=`@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap');
-body{margin:0;background:#fff;color:#111;font-family:Inter,"Noto Sans KR","Malgun Gothic",sans-serif}
+  const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&display=swap');
+body{margin:0;background:#fff;color:#111;font-family:Fredoka,Jua,"Malgun Gothic",sans-serif;font-synthesis-weight:none}
 .pg{box-sizing:border-box;width:186mm;min-height:271mm;margin:0 auto;padding:16mm 10mm 10mm;border:4px double #C9C9C9;border-radius:2mm}.brk{page-break-before:always;margin-top:6mm}
 .hd{position:relative;text-align:center;margin-bottom:0}.hd .wm{position:absolute;right:0;top:-8mm;height:20px}
 .t{font-size:21px;font-weight:700}.sub{font-size:12px;color:#444;margin-top:6px}
@@ -2682,7 +2742,7 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
   const hasWeek=wk!=null&&days.includes(wk);
   screen(()=>{S.rec=null;viewLogin()},
     h('div',{class:'panel',style:'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap'},
-      S.rec.practice?h('div',{},h('h1',{},'🧪 연습해 보기'),h('div',{class:'muted'},b?`${b.title} · 기록은 남지 않아요`:'')):h('div',{},h('h1',{},`${S.rec.name} 학생, 안녕하세요!`),h('div',{class:'muted'},b?`${S.rec.cls} · ${b.title}`:S.rec.cls)),
+      S.rec.practice?h('div',{},h('h1',{},'🧪 연습해 보기'),h('div',{class:'muted'},b?`${b.title} · 기록은 남지 않아요`:'')):h('div',{},h('h1',{},`${/학생$/.test(S.rec.name)?S.rec.name.replace(/\s*학생$/,"")+" ":S.rec.name+" "}학생, 안녕하세요!`),h('div',{class:'muted'},b?`${S.rec.cls} · ${b.title}`:S.rec.cls),tryBookSel('voca')),
       h('div',{class:'row'},h('button',{class:'btn blue',onclick:()=>{sfx.tap();viewMyLog()}},'📅 내 기록'),
         h('button',{class:'btn'+(bal>=goal?' primary':''),onclick:()=>{sfx.tap();viewHearts()}},bal>=goal?'🎟️ 뽑기판 쿠폰!':`❤️ 하트 ${Math.min(bal,goal)} / ${goal}`))),
     h('div',{class:'muted small'},todaySummary()),
@@ -2826,12 +2886,13 @@ function viewVPrint(){
   if(!VBOOKS.length){toast('보카 교재를 먼저 넣어 주세요');return}
   let bid=ls.get('t:vbook')||VBOOKS[0].id;if(!VBOOKS.some(b=>b.id===bid))bid=VBOOKS[0].id;
   const pick=new Set();const box=h('div',{class:'stack'});
-  const draw=()=>{const b=VBOOKS.find(x=>x.id===bid);const us=VUNITS.filter(u=>u.vbook===b&&u.part==='t'&&u.words.length);
-    const typ=h('select',{id:'vtyp'},h('option',{value:'en'},'뜻 보고 영어 쓰기'),h('option',{value:'ko'},'영어 보고 뜻 쓰기'),h('option',{value:'mix'},'두 가지 섞기'));
+  const draw=()=>{const b=VBOOKS.find(x=>x.id===bid);const us=VUNITS.filter(u=>u.vbook===b&&u.part==='t'&&u.words.length).sort((x,y)=>x.n-y.n);
+    const typ=h('select',{id:'vtyp'},h('option',{value:'both'},'철자 쓰기 + 뜻 쓰기 둘 다'),h('option',{value:'en'},'뜻 보고 영어 쓰기'),h('option',{value:'ko'},'영어 보고 뜻 쓰기'),h('option',{value:'mix'},'두 가지 섞기'));
     const shuf=h('input',{type:'checkbox',checked:true}),key=h('input',{type:'checkbox',checked:true});
     box.replaceChildren(
-      h('div',{class:'tabs'},...VBOOKS.map(x=>h('button',{class:'tab'+(x.id===bid?' on':''),onclick:()=>{bid=x.id;ls.set('t:vbook',bid);pick.clear();draw()}},x.title))),
-      unitChecks(us,pick,u=>`Day ${u.n} (${u.words.length})`),
+      h('label',{for:'vbsel'},'교재'),h('select',{id:'vbsel',class:'bigsel',onchange:e=>{bid=e.target.value;ls.set('t:vbook',bid);pick.clear();draw()}},...VBOOKS.map(x=>h('option',{value:x.id,selected:x.id===bid?true:null},x.title))),
+      h('label',{for:'vdsel'},'Day'),(()=>{const one=[...pick][0]||'';const ds=h('select',{id:'vdsel',class:'bigsel',onchange:e=>{pick.clear();if(e.target.value)pick.add(e.target.value);draw()}},h('option',{value:''},'Day 고르기 ▼'),...us.map(u=>h('option',{value:u.id,selected:pick.size===1&&one===u.id?true:null},`Day ${u.n} (${u.words.length}개)`)));if(pick.size>1)ds.value='';return ds})(),
+      h('details',{open:pick.size>1?true:null},h('summary',{style:'cursor:pointer'},'여러 Day 합쳐서 한 장으로'+(pick.size>1?` (${pick.size}개 골랐어요)`:'')),unitChecks(us,pick,u=>`Day ${u.n} (${u.words.length})`)),
       h('label',{for:'vtyp'},'문제 유형'),typ,
       h('label',{class:'row',style:'gap:8px'},shuf,'문제 순서 섞기'),h('label',{class:'row',style:'gap:8px'},key,'답지도 같이 만들기'),
       h('button',{class:'btn primary flash',onclick:()=>{const sel=us.filter(u=>pick.has(u.id)).map(u=>({...u,title:`Day ${u.n}`}));if(!sel.length){toast('Day를 하나 이상 골라 주세요');return}
@@ -2846,35 +2907,87 @@ function viewVPrint(){
 
 /* 선생님: 반마다 파닉스 / 리딩 / 보카 정하기 (원장님) */
 function classModePanel(RO,vis){
-  const box=h('div',{class:'stack'});const modes={...(RO.modes||{})};const V=vis||RO.list;
-  const draw=()=>box.replaceChildren(...(V.length?V.map(c=>{const m=modes[c]||{app:'phonics'};const app=m.app==='reading'||m.app==='voca'?m.app:'phonics';
-    const sel=h('select',{'data-c':c},h('option',{value:''},'교재 고르기'),...RBOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},b.title)));
-    sel.onchange=()=>{modes[c]={...(modes[c]||m),app:'reading',book:sel.value}};
-    const vocaPart=(vm=m,setV=cfg=>{modes[c]={app:'voca',...cfg}})=>{
-      const vs=h('select',{'data-v':c},h('option',{value:''},'보카 교재 고르기'),...VBOOKS.map(b=>h('option',{value:b.id,selected:vm.book===b.id?true:null},b.title)));
-      const sd=h('input',{type:'date',value:vm.start||'','aria-label':'시작 주',style:'max-width:190px'});
-      const sn=h('input',{type:'text',inputmode:'numeric',value:vm.startDay?String(vm.startDay):'',placeholder:'예: 1','aria-label':'시작 Day',style:'max-width:90px'});
-      let days=vocaClassDays(vm);
-      const up=()=>{const n=parseInt(sn.value,10);setV({book:vs.value,start:sd.value||'',startDay:n>=1?n:'',days:[...days]})};vs.onchange=up;sd.onchange=up;sn.oninput=up;
-      const plan=h('div',{class:'small'});const drawPlan=()=>{const t=vocaPlanText({days});plan.textContent=t||(days.length?'수업 요일을 3개 고르면 셋째 수업일(홀릭·문법 날)이 3회차가 돼요.':'수업 요일을 골라 주세요. 안 고르면 설정의 시험 요일을 써요.');plan.style.color=t?'var(--good)':'var(--muted)'};
-      const dayBtns=h('div',{class:'row',style:'gap:6px'},h('span',{class:'small'},'수업 요일'),...MON_FIRST.map(d=>{const bt=h('button',{class:'btn sm'+(days.includes(d)?' primary':''),'data-dow':String(d),onclick:()=>{days=days.includes(d)?days.filter(x=>x!==d):MON_FIRST.filter(x=>x===d||days.includes(x));bt.classList.toggle('primary',days.includes(d));up();drawPlan()}},DOW_KO[d]);return bt}));drawPlan();
-      return h('div',{class:'stack',style:'gap:6px;grid-column:1/-1'},vs,dayBtns,plan,
-        h('div',{class:'row',style:'gap:8px;align-items:center'},h('span',{class:'small'},'시작 주'),sd,h('span',{class:'small'},'시작 Day'),sn),
-        h('div',{class:'small muted'},'시작 주(그 주 아무 날짜)와 그 주에 할 Day를 넣으면, 한 주에 Day 1개씩 "이번 주 Day"가 저절로 넘어가요. 비워 두면 아이가 Day를 골라요.'))};
-    /* 리딩 반: "＋ 보카도 같이" 를 누르면 같은 반·같은 명단으로 보카도 해요 */
-    const readPart=()=>{const on=!!m.voca;
-      const tg=h('button',{class:'btn sm'+(on?' primary':''),'data-va':c,onclick:()=>{const cur=modes[c]||m;if(cur.voca){const {voca,...rest}=cur;modes[c]=rest}else modes[c]={...cur,voca:{book:VBOOKS[0]?.id||''}};draw()}},on?'✓ 보카도 같이 해요 (끄기)':'＋ 보카도 같이');
-      return h('div',{class:'stack',style:'gap:8px;grid-column:1/-1'},sel,tg,
-        on?vocaPart(m.voca,cfg=>{modes[c]={...(modes[c]||m),voca:cfg}}):'')};
-    return h('div',{class:'rbox',style:app==='voca'||(app==='reading'&&m.voca)?'grid-template-columns:1fr auto':null},h('b',{style:'font-weight:400;font-size:18px'},c),
-      h('div',{class:'tabs'},h('button',{class:'tab'+(app==='phonics'?' on':''),onclick:()=>{modes[c]={app:'phonics'};draw()}},'파닉스'),h('button',{class:'tab'+(app==='reading'?' on':''),'data-r':c,onclick:()=>{modes[c]={app:'reading',book:(app==='reading'&&m.book)||RBOOKS[0]?.id||''};draw()}},'리딩'),
-        h('button',{class:'tab'+(app==='voca'?' on':''),'data-vt':c,onclick:()=>{if(app==='voca')return;/* 리딩+보카 반에서 보카만 남기면 정해 둔 보카 교재·요일·시작 주는 그대로 */modes[c]=m.voca&&m.voca.book?{app:'voca',...m.voca}:{app:'voca',book:VBOOKS[0]?.id||''};draw()}},'보카')),
-      app==='reading'?readPart():app==='voca'?vocaPart():(()=>{const ps=h('select',{'data-p':c},h('option',{value:''},'Sounds Great (아이가 권 고르기)'),...BOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},`Sounds Great ${b.title}`)));ps.onchange=()=>{modes[c]=ps.value?{app:'phonics',book:ps.value}:{app:'phonics'}};return ps})())}):[h('div',{class:'muted'},'위 "반 · 학생 명단"에 반을 먼저 넣고 저장해 주세요.')]));
+  /* 2026-12-03 Jen: 옆으로 펼치지 말고 표로. 줄 = 반, 칸 = 파닉스 · 리딩 · 보카 (리딩 + 보카는 둘 다 체크) */
+  const modes={...(RO.modes||{})};const V=vis||RO.list;const tb=h('tbody');
+  const row=c=>{const m=modes[c]||{app:'phonics'};const app=m.app==='reading'||m.app==='voca'?m.app:'phonics';
+    const onP=app==='phonics',onR=app==='reading',onV=app==='voca'||(app==='reading'&&!!m.voca);
+    const vc=(()=>{if(app==='voca'){const {app:_,...x}=m;return x}return m.voca||{}})();
+    let tr;const set=nm=>{modes[c]=nm;const n=row(c);tr.replaceWith(n)};
+    const ck=(on,fn,k)=>h('td',{class:'ck'},h('button',{class:'mck'+(on?' on':''),'data-mk':k,'data-c':c,'aria-pressed':on?'true':'false',onclick:()=>{sfx.tap();fn()}},on?'✓':''));
+    const clickP=()=>{if(!onP)set({app:'phonics'})};
+    const clickR=()=>{if(onR)set(onV?{app:'voca',...vc,book:vc.book||VBOOKS[0]?.id||''}:{app:'phonics'});else set(onV?{app:'reading',book:RBOOKS[0]?.id||'',voca:{...vc,book:vc.book||VBOOKS[0]?.id||''}}:{app:'reading',book:RBOOKS[0]?.id||''})};
+    const clickV=()=>{if(onV){if(onR){const {voca,...rest}=m;set(rest)}else set({app:'phonics'})}else set(onR?{...m,voca:{book:VBOOKS[0]?.id||''}}:{app:'voca',book:VBOOKS[0]?.id||''})};
+    const setV=cfg=>{const cur=modes[c]||m;modes[c]=cur.app==='voca'?{app:'voca',...cfg}:{...cur,voca:cfg}};
+    const books=[];
+    if(onP){const ps=h('select',{'data-p':c,'aria-label':c+' 파닉스 교재'},h('option',{value:''},'Sounds Great (아이가 권 고르기)'),...BOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},`Sounds Great ${b.title}`)));ps.onchange=()=>{modes[c]=ps.value?{app:'phonics',book:ps.value}:{app:'phonics'}};books.push(ps)}
+    if(onR){const sel=h('select',{'data-r':c,'aria-label':c+' 리딩 교재'},h('option',{value:''},'📖 리딩 교재 고르기'),...RBOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},'📖 '+b.title)));sel.onchange=()=>{modes[c]={...(modes[c]||m),book:sel.value}};books.push(sel)}
+    let vcell=h('span',{class:'small muted'},'–');
+    if(onV){const vs=h('select',{'data-v':c,'aria-label':c+' 보카 교재'},h('option',{value:''},'🔤 보카 교재 고르기'),...VBOOKS.map(b=>h('option',{value:b.id,selected:vc.book===b.id?true:null},'🔤 '+b.title)));books.push(vs);
+      const sd=h('input',{type:'date',value:vc.start||'','aria-label':'시작 날짜',title:'눌러서 달력에서 골라요',onclick:e=>{try{e.currentTarget.showPicker()}catch{}}});
+      const sn=h('input',{type:'text',class:'sday',inputmode:'numeric',value:vc.startDay?String(vc.startDay):'',placeholder:'1','aria-label':'시작 Day'});
+      let days=vocaClassDays(vc);
+      const up=()=>{const n=parseInt(sn.value,10);setV({book:vs.value,start:sd.value||'',startDay:n>=1?n:'',days:[...days]});plan.textContent=vocaPlanText({days})||''};vs.onchange=up;sd.onchange=up;sn.oninput=up;
+      const plan=h('div',{class:'small',style:'color:var(--good)'},vocaPlanText({days})||'');
+      vcell=h('div',{class:'stack',style:'gap:6px'},
+        h('div',{class:'vd'},...MON_FIRST.map(d=>{const bt=h('button',{class:'btn sm'+(days.includes(d)?' primary':''),'data-dow':String(d),onclick:()=>{days=days.includes(d)?days.filter(x=>x!==d):MON_FIRST.filter(x=>x===d||days.includes(x));bt.classList.toggle('primary',days.includes(d));up()}},DOW_KO[d]);return bt})),
+        h('div',{class:'vd'},h('span',{class:'small'},'시작 날짜'),sd,h('span',{class:'small'},'Day'),sn),plan)}
+    tr=h('tr',{'data-row':c},h('td',{class:'cn'},c),ck(onP,clickP,'p'),ck(onR,clickR,'r'),ck(onV,clickV,'v'),h('td',{class:'bk'},h('div',{class:'bkst'},...books)),h('td',{class:'vc'},vcell));
+    return tr};
+  tb.replaceChildren(...V.map(row));
+  return h('div',{class:'panel stack'},h('h2',{},'반마다 파닉스 · 리딩 · 보카 정하기'),
+    h('p',{class:'muted small',style:'margin:0'},'반마다 할 것을 ✓ 눌러요. 리딩 반이 보카도 하면 리딩과 보카를 둘 다 눌러요. 교재를 고르고, 보카는 수업 요일과 시작 날짜(그 주 아무 날, 달력에서 눌러요) · 그 주 Day를 넣으면 다음 주부터 Day가 저절로 넘어가요.'),
+    V.length?h('div',{class:'tblwrap'},h('table',{class:'mtable'},h('thead',{},h('tr',{},...['반','파닉스','리딩','보카','교재','보카 수업 요일 · 시작'].map(x=>h('th',{},x)))),tb)):h('div',{class:'muted'},'위 "반 · 학생 명단"에 반을 먼저 넣고 저장해 주세요.'),
+    h('button',{class:'btn primary',style:'align-self:flex-start',onclick:async()=>{
+      const miss=V.filter(c=>c!==TRY_CLS&&c!==TRY_PH&&((modes[c]?.app==='reading'||modes[c]?.app==='voca')&&!modes[c].book||(modes[c]?.voca&&!modes[c].voca.book)));if(miss.length){errPop(`${miss.join(', ')} 반의 교재를 골라 주세요`);return}
+      if(await Store.setRoster(RO.list,RO.students,modes)){RO.modes=modes}}},'반 설정 저장'));
+}
+/* 2026-12-03 반 · 학생: 반마다 이름을 넣고 × 로 빼요. 학원 앱 명단에서 눌러서 넣을 수도 있어요 */
+const JC_URL='https://jen-class.hrcho0106.workers.dev';let JC=null;
+async function jcLoad(){
+  let key=SETTINGS.jcKey||'';
+  if(!key){key=(prompt('학원 앱 → 관리 → "공부 앱 연결 코드"를 복사해서 넣어 주세요 (처음 한 번만)')||'').trim();if(!key)return null}
+  netBusy(1);try{const r=await fetch(JC_URL+'/api/zen-roster?key='+encodeURIComponent(key));const j=await r.json();
+    if(!j.ok){errPop(j.err==='key'?'연결 코드가 달라요':'학원 앱 명단을 못 가져왔어요');if(j.err==='key'&&SETTINGS.jcKey)await Store.setSettings({jcKey:''});return null}
+    if(SETTINGS.jcKey!==key)Store.setSettings({jcKey:key});JC=j;return JC}
+  catch{errPop('학원 앱에 연결하지 못했어요');return null}finally{netBusy(-1)}}
+function rosterBoard(RO,canAll,editCls,after){
+  const nk=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
+  const list=[...RO.list];const st={};list.forEach(c=>st[c]=[...(RO.students[c]||[])]);const pick={};
+  const box=h('div',{class:'rboard'});
+  const saveBtn=h('button',{class:'btn primary',style:'align-self:flex-start',onclick:async()=>{
+    const modes={...(RO.modes||{})};Object.keys(modes).forEach(c=>{if(!list.includes(c))delete modes[c]});list.forEach(c=>{if(!modes[c])modes[c]={app:'phonics'}});
+    saveBtn.disabled=true;saveBtn.textContent='저장하는 중…';
+    let ok;if(canAll)ok=await Store.setRoster(list,st,modes);else{const s2={...RO.students};editCls.forEach(c=>{if(st[c])s2[c]=st[c]});ok=await Store.setRoster(RO.list,s2,RO.modes)}
+    if(ok){if(canAll){RO.list=list;RO.modes=modes}RO.students={...RO.students,...st};after()}else{saveBtn.disabled=false;saveBtn.textContent='명단 저장'}}},'명단 저장');
+  const mark=()=>{saveBtn.classList.add('flash');saveBtn.textContent='명단 저장 (바꾼 것 있어요)'};
+  /* 학원 앱 반 이름이 조금 달라도 (예: '리딩 베이직 A' ↔ '리딩 베이직 A반') 같은 반으로 찾아요 */
+  const jcMatch=c=>JC&&(JC.classes.find(x=>nk(x.name)===nk(c))||JC.classes.find(x=>nk(x.name).replace(/반$/,'')===nk(c).replace(/반$/,'')));
+  const card=c=>{
+    const inp=h('input',{type:'text',class:'rb-in',placeholder:'학생 이름 (여러 명은 쉼표로)','aria-label':c+' 학생 이름'});
+    const add=()=>{const v=inp.value.trim();if(!v)return;v.split(/[,，]/).map(x=>x.trim()).filter(Boolean).forEach(n=>{if(!st[c].includes(n))st[c].push(n)});mark();draw()};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+    let jc=null;
+    if(JC){const cur=pick[c]!==undefined?JC.classes.find(x=>x.name===pick[c]):jcMatch(c);
+      const sel=h('select',{'aria-label':'학원 앱 반 고르기','data-jc':c,onchange:e=>{pick[c]=e.target.value;draw()}},h('option',{value:''},'학원 앱 반 고르기'),...JC.classes.map(x=>h('option',{value:x.name,selected:cur&&cur.name===x.name?true:null},`${x.name} (${x.students.length}명)`)));
+      const bare=x=>nk(String(x).replace(/\([^)]*\)/g,''));const left=cur?cur.students.filter(n=>!st[c].some(y=>y===n||bare(y)===bare(n))):[]; // '김원우(논픽션)'이 있으면 '김원우'는 이미 있는 걸로
+      jc=h('div',{class:'rb-jc'},h('div',{class:'small muted'},'🔗 학원 앱 명단에서 누르면 이 반에 들어가요'),sel,
+        cur?h('div',{class:'rb-chips'},...left.map(n=>h('button',{class:'rb-add','data-add':n,onclick:()=>{sfx.tap();st[c].push(n);mark();draw()}},'＋ '+n)),
+          left.length>1?h('button',{class:'rb-add',style:'border-style:solid;background:#fff3e3',onclick:()=>{st[c].push(...left);mark();draw()}},`＋ ${left.length}명 모두`):null,
+          left.length?null:h('span',{class:'small muted'},'이 반 학생은 모두 들어와 있어요')):null)}
+    let delB=null;if(canAll&&c!==TRY_CLS&&c!==TRY_PH){delB=h('button',{class:'btn ghost sm',onclick:e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 반을 빼요';return}list.splice(list.indexOf(c),1);delete st[c];mark();draw()}},'반 빼기')}
+    return h('div',{class:'rb-card','data-cls':c},
+      h('div',{class:'rb-head'},h('b',{},c),h('span',{class:'small muted'},`${st[c].length}명`),h('span',{class:'spacer'}),delB),
+      h('div',{class:'rb-chips'},...st[c].map(n=>h('span',{class:'rb-chip'},n,h('button',{class:'rb-x','aria-label':n+' 빼기',onclick:()=>{st[c]=st[c].filter(x=>x!==n);mark();draw()}},'×'))),st[c].length?null:h('span',{class:'small muted'},'아직 학생이 없어요')),
+      h('div',{class:'row',style:'gap:6px;flex-wrap:nowrap'},inp,h('button',{class:'btn sm',onclick:add},'＋ 넣기')),jc)};
+  const newCard=()=>{const inp=h('input',{type:'text',class:'rb-in',placeholder:'새 반 이름','aria-label':'새 반 이름'});
+    const add=()=>{const v=inp.value.trim();if(!v)return;if(!list.includes(v)){list.push(v);st[v]=[]}mark();draw()};inp.addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+    const fromJC=JC?JC.classes.filter(x=>!list.some(c=>nk(c)===nk(x.name))):[];
+    return h('div',{class:'rb-card rb-new'},h('b',{},'＋ 새 반'),h('div',{class:'row',style:'gap:6px;flex-wrap:nowrap'},inp,h('button',{class:'btn sm',onclick:add},'만들기')),
+      fromJC.length?h('div',{class:'rb-jc'},h('div',{class:'small muted'},'🔗 학원 앱 반을 통째로 가져와요 (학생까지)'),h('div',{class:'rb-chips'},...fromJC.map(x=>h('button',{class:'rb-add','data-newjc':x.name,onclick:()=>{sfx.tap();list.push(x.name);st[x.name]=[...x.students];mark();draw()}},`＋ ${x.name} (${x.students.length}명)`)))):null)};
+  const jcBtn=h('button',{class:'btn blue sm',style:'align-self:flex-start',onclick:async()=>{jcBtn.disabled=true;jcBtn.textContent='가져오는 중…';const j=await jcLoad();jcBtn.disabled=false;jcBtn.textContent=j?'🔗 학원 앱 명단 다시 가져오기':'🔗 학원 앱 명단 가져오기';if(j){toast(`학원 앱 반 ${j.classes.length}개를 가져왔어요. 이름을 눌러 넣어요`);draw()}}},JC?'🔗 학원 앱 명단 다시 가져오기':'🔗 학원 앱 명단 가져오기');
+  const draw=()=>{const V=canAll?list:list.filter(c=>editCls.includes(c));box.replaceChildren(...V.map(card),canAll?newCard():null)};
   draw();
-  return h('div',{class:'panel stack'},h('h2',{},'반마다 파닉스 · 리딩 · 보카 정하기'),h('p',{class:'muted small',style:'margin:0'},'아이가 반을 누르면 그 반에 정한 것만 보여요. 리딩 반과 보카 반은 교재도 골라 주세요. 리딩 반이 보카도 하면 "＋ 보카도 같이"를 눌러요 (명단은 한 번만 넣으면 돼요).'),box,
-    h('button',{class:'btn sm',style:'align-self:flex-start',onclick:async()=>{
-      const miss=V.filter(c=>(modes[c]?.app==='reading'||modes[c]?.app==='voca')&&!modes[c].book||(modes[c]?.voca&&!modes[c].voca.book));if(miss.length){toast(`${miss.join(', ')} 반의 교재를 골라 주세요`);return}
-      await Store.setRoster(RO.list,RO.students,modes);RO.modes=modes;toast('반 설정을 저장했어요')}},'반 설정 저장'));
+  return h('div',{class:'stack'},jcBtn,box,saveBtn);
 }
 /* 선생님: 담당 선생님 계정 (원장님) */
 function teacherPanel(classes){
@@ -2944,7 +3057,7 @@ function printReport(cls,R,rows,TL){
   const sheet=`<div class="pg"><div class="hd"><img src="${LOGO_SRC}" alt="${esc(ACADEMY)}"><div><div class="t">${esc(title)}</div><div class="nm">${esc(R.from)} ~ ${esc(R.to)} · 학생 ${rows.length}명 중 ${came.length}명 학습 · 온라인 시험 ${TL.length}번${avg==null?'':` · 평균 ${avg}점`}</div></div></div>
 <h3>학생별 요약</h3><table><thead><tr><th>이름</th><th>학습한 날</th><th>학습 시간</th><th>활동</th><th>시험</th><th>평균</th><th>최고</th><th>통과한 단원</th><th>틀린 단어</th></tr></thead><tbody>${stu||'<tr><td colspan="9">학생이 없어요</td></tr>'}</tbody></table>
 <h3>온라인 시험 결과</h3><table><thead><tr><th>날짜</th><th>이름</th><th>단원</th><th>점수</th><th>결과</th><th>틀린 단어</th></tr></thead><tbody>${tests||'<tr><td colspan="6">이 기간에 본 시험이 없어요</td></tr>'}</tbody></table></div>`;
-  const css=`@import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Jua&family=Gowun+Dodum&display=swap');
+  const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&family=Gowun+Dodum&display=swap');
 body{margin:0;background:#fff;color:#111;font-family:"Gowun Dodum","Malgun Gothic",sans-serif}
 .pg{width:190mm;margin:0 auto;padding:8mm 0}
 .hd{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-direction:row-reverse;border-bottom:3px solid #F39A1E;padding-bottom:8px;margin-bottom:6px}.hd img{height:46px}
@@ -2962,7 +3075,8 @@ function buildSheet(u){
   const ws=u.keepOrder?u.words:shuffle(u.words);const isI=u.focus==='initial';
   const half=Math.ceil(ws.length/2);const A=ws.slice(0,half),B=ws.slice(half);
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const blankShow=w=>{const b=blankIdx(w.w,w._f||u.focus);return w.w.split('').map((c,i)=>b.includes(i)?'_':c).join(' ')};
+  /* 2026-12-03 Jen: 파닉스는 저학년이 많아요 → 글자 사이 넓게, 빈칸 밑줄 크게 */
+  const blankShow=w=>{const b=blankIdx(w.w,w._f||u.focus);return w.w.split('').map((c,i)=>b.includes(i)?'<span class="bl">&nbsp;</span>':`<span class="ch">${esc(c)}</span>`).join('')};
   const matchK=shuffle(ws.map(w=>w.ko));
   const sheet=`
 <div class="pg">
@@ -2970,7 +3084,7 @@ function buildSheet(u){
  <h3>A. 선생님이 읽어 주는 단어를 듣고 ${isI?'첫 글자를 쓰세요':'쓰세요'}.</h3>
  <div class="q">${ws.map((w,i)=>`<div>${i+1}. <span class="ln"></span></div>`).join('')}</div>
  <h3>B. 그림을 보고 빈칸에 알맞은 글자를 쓰세요.</h3>
- <div class="q">${ws.map((w,i)=>`<div>${i+1}. <span class="em">${w.em}</span> <span class="wd">${esc(blankShow(w))}</span></div>`).join('')}</div>
+ <div class="q">${ws.map((w,i)=>`<div>${i+1}. <span class="em">${w.em}</span> <span class="wd">${blankShow(w)}</span></div>`).join('')}</div>
  <h3>C. 단어와 뜻을 알맞게 연결하세요.</h3>
  <div class="mt"><div>${ws.map((w,i)=>`<div>${i+1}. <span class="wd">${esc(w.w)}</span> ●</div>`).join('')}</div><div>${matchK.map((k,i)=>`<div>● ${abc(i)}) ${esc(k)}</div>`).join('')}</div></div>
 </div>
@@ -2980,16 +3094,17 @@ function buildSheet(u){
  <h3>B.</h3><div class="q">${ws.map((w,i)=>`<div>${i+1}. <b class="wd">${esc(w.w)}</b> (${blankIdx(w.w,w._f||u.focus).map(k=>esc(w.w[k])).join(', ')})</div>`).join('')}</div>
  <h3>C.</h3><div class="q">${ws.map((w,i)=>`<div>${i+1}. ${esc(w.w)} – ${abc(matchK.indexOf(w.ko))}) ${esc(w.ko)}</div>`).join('')}</div>
 </div>`;
-  const css=`@import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Jua&family=Gowun+Dodum&display=swap');
-body{margin:0;background:#fff;color:#111;font-family:Jua,"Malgun Gothic",sans-serif}
+  const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&family=Gowun+Dodum&display=swap');
+body{margin:0;background:#fff;color:#111;font-family:Fredoka,Jua,"Malgun Gothic",sans-serif;font-synthesis-weight:none}
 .pg{width:190mm;margin:0 auto;padding:10mm 0}.brk{page-break-before:always}
 .hd{display:flex;gap:14px;align-items:center;border-bottom:3px solid #F39A1E;padding-bottom:8px;margin-bottom:6px}.hd img{height:46px}
 .t{font-family:Jua,sans-serif;font-size:22px}.nm{font-size:14px;margin-top:4px}
-h3{font-family:Jua,sans-serif;font-weight:400;font-size:17px;margin:14px 0 8px}
-.q{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;font-size:16px}
-.ln{display:inline-block;width:60%;border-bottom:1.5px solid #333;height:22px}
-.wd{font-family:Andika,sans-serif;font-size:20px;letter-spacing:2px}.em{font-size:26px}
-.mt{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;font-size:16px}.mt div div{height:32px}
+h3{font-family:Jua,sans-serif;font-weight:400;font-size:21px;margin:22px 0 12px}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;font-size:21px;align-items:end}
+.ln{display:inline-block;width:78%;border-bottom:2.5px solid #222;height:36px;vertical-align:bottom}
+.wd{font-family:Fredoka,sans-serif;font-weight:600;font-size:30px;letter-spacing:6px}.em{font-size:34px;vertical-align:middle}
+.wd .ch{display:inline-block;min-width:.6em;text-align:center}.wd .bl{display:inline-block;width:36px;line-height:1.15;border-bottom:3px solid #222;margin:0 5px;vertical-align:baseline}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:0 80px;font-size:21px}.mt div div{height:48px;line-height:48px}
 .mt>div:first-child{text-align:right}
 @page{size:A4;margin:10mm}`;
   return {sheet,css};
