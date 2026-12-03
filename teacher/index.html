@@ -1027,11 +1027,12 @@ async function viewLoginClass(appKind){
     const names=(students[cls]||[]).slice().sort((a,b)=>a.localeCompare(b,'ko'));
     if(!names.length)return typed(cls);
     if(appKind==='reading'||appKind==='voca'){ /* 리딩 · 보카: 이름을 직접 써요. 선생님이 등록한 이름과 같아야 들어가요 */
-      const nk=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
+      /* '김원우(논픽션)'처럼 괄호로 구분한 이름도 아이는 '김원우'만 쓰면 들어가요 */
+      const nk=x=>String(x||'').replace(/\([^)]*\)/g,'').replace(/\s+/g,'').toLowerCase();
       const inp=h('input',{type:'text',id:'nm',class:'bigsel spellin',placeholder:'내 이름을 써요',value:last.cls===cls?last.name||'':'',autocomplete:'off',autocapitalize:'off',spellcheck:'false'});
       const msg=h('div',{class:'muted small'},'선생님이 등록한 이름 그대로 써요');
       const tryGo=()=>{const v=inp.value.trim();if(!v){sfx.bad();msg.textContent='이름을 써 주세요';inp.focus();return}
-        const hit=names.find(n=>nk(n)===nk(v));if(!hit){sfx.bad();msg.textContent='우리 반에 없는 이름이에요. 반과 이름을 다시 확인해요.';msg.style.color='var(--bad)';inp.classList.remove('no');void inp.offsetWidth;inp.classList.add('no');inp.select();return}
+        const hit=names.find(n=>n.replace(/\s+/g,'')===v.replace(/\s+/g,''))||names.find(n=>nk(n)===nk(v));if(!hit){sfx.bad();msg.textContent='우리 반에 없는 이름이에요. 반과 이름을 다시 확인해요.';msg.style.color='var(--bad)';inp.classList.remove('no');void inp.offsetWidth;inp.classList.add('no');inp.select();return}
         go(cls,hit)};
       inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryGo()}});
       startBtn.disabled=false;startBtn.onclick=tryGo;
@@ -2804,7 +2805,7 @@ function classModePanel(RO,vis){
         on?vocaPart(m.voca,cfg=>{modes[c]={...(modes[c]||m),voca:cfg}}):'')};
     return h('div',{class:'rbox',style:app==='voca'||(app==='reading'&&m.voca)?'grid-template-columns:1fr auto':null},h('b',{style:'font-weight:400;font-size:18px'},c),
       h('div',{class:'tabs'},h('button',{class:'tab'+(app==='phonics'?' on':''),onclick:()=>{modes[c]={app:'phonics'};draw()}},'파닉스'),h('button',{class:'tab'+(app==='reading'?' on':''),'data-r':c,onclick:()=>{modes[c]={app:'reading',book:(app==='reading'&&m.book)||RBOOKS[0]?.id||''};draw()}},'리딩'),
-        h('button',{class:'tab'+(app==='voca'?' on':''),'data-vt':c,onclick:()=>{if(app==='voca')return;modes[c]={app:'voca',book:VBOOKS[0]?.id||''};draw()}},'보카')),
+        h('button',{class:'tab'+(app==='voca'?' on':''),'data-vt':c,onclick:()=>{if(app==='voca')return;/* 리딩+보카 반에서 보카만 남기면 정해 둔 보카 교재·요일·시작 주는 그대로 */modes[c]=m.voca&&m.voca.book?{app:'voca',...m.voca}:{app:'voca',book:VBOOKS[0]?.id||''};draw()}},'보카')),
       app==='reading'?readPart():app==='voca'?vocaPart():(()=>{const ps=h('select',{'data-p':c},h('option',{value:''},'Sounds Great (아이가 권 고르기)'),...BOOKS.map(b=>h('option',{value:b.id,selected:m.book===b.id?true:null},`Sounds Great ${b.title}`)));ps.onchange=()=>{modes[c]=ps.value?{app:'phonics',book:ps.value}:{app:'phonics'}};return ps})())}):[h('div',{class:'muted'},'위 "반 · 학생 명단"에 반을 먼저 넣고 저장해 주세요.')]));
   draw();
   return h('div',{class:'panel stack'},h('h2',{},'반마다 파닉스 · 리딩 · 보카 정하기'),h('p',{class:'muted small',style:'margin:0'},'아이가 반을 누르면 그 반에 정한 것만 보여요. 리딩 반과 보카 반은 교재도 골라 주세요. 리딩 반이 보카도 하면 "＋ 보카도 같이"를 눌러요 (명단은 한 번만 넣으면 돼요).'),box,
