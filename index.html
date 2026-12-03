@@ -202,7 +202,7 @@ td.name{text-align:left}
 /* 리딩 */
 .slot.gap{width:18px;border:none;background:none;box-shadow:none}
 .rword{font-family:var(--f-word);font-weight:700;font-size:54px;letter-spacing:1px;word-break:break-word;text-align:center}
-.pos{font-size:.7em;color:var(--muted);font-family:var(--f-word)}
+.pos{display:inline-block;font-size:.55em;line-height:1;color:#7A5A00;background:#FFF3C4;border:2px solid #E8C35A;border-radius:8px;padding:.18em .4em;margin-right:.35em;vertical-align:.2em;font-family:var(--f-word);font-weight:700} /* 2026-12-03 Jen: 품사는 네모 상자로 따로 */
 .sent{font-family:var(--f-word);font-size:30px;line-height:1.35;text-align:center}
 .sent.partial{letter-spacing:.5px}
 .chain-status{font-size:22px;padding:8px 18px;border-radius:999px;background:var(--chip)}
@@ -652,9 +652,24 @@ function tone(f,t0,dur,type='sine',vol=.18){const a=ac();if(!a)return;const o=a.
 /* 물방울 소리 (2026-12-03 Jen: '삑' 소리 말고 물방울, 3번 '두 방울'로 모두 통일) */
 function drop(f1,f2,rise,dur,vol,t0=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';const t=a.currentTime+t0;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+rise);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 function drops(k=1){const n=Date.now();if(n-(drops._t||0)<120)return;drops._t=n;drop(350,900,.06,.12,.3*k);drop(700,1600,.04,.08,.18*k,.09)}
-function chime(){const n=Date.now();if(n-(chime._t||0)<150)return;chime._t=n;drops._t=n;tone(1046.5,0,.22,'triangle',.2);tone(1568,.09,.38,'triangle',.17);tone(3136,.09,.25,'sine',.03)}
-function boing(){const n=Date.now();if(n-(boing._t||0)<150)return;boing._t=n;drops._t=n;sweep(330,165,.28,'triangle',.2)}
-function fanfare(){drops._t=Date.now();[523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,i*.11,i===3?.5:.2,'triangle',.18))}
+/* 2026-12-03 Jen: 소리 전체를 조금 더 작게, 맞았을 때·틀렸을 때 소리 새로 (후보 A·B·C / W1·W2·W3 중 고르기) */
+function glide(f1,f2,rise,dur,vol,t0=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';const t=a.currentTime+t0;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+rise);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+const SND={
+  A(){tone(784,0,.18,'sine',.12);tone(3136,0,.05,'sine',.02);tone(1175,.08,.3,'sine',.12);tone(4700,.08,.05,'sine',.02)}, /* 마림바 띠링 */
+  B(){tone(1318.5,0,.6,'sine',.1);tone(3639,0,.25,'sine',.03);tone(1760,.07,.6,'sine',.08)},  /* 작은 종 띵~ */
+  C(){[1,1.26,1.5].forEach((k,i)=>glide(500*k,1200*k,.05,.1,.12,i*.08))},                     /* 물방울 퐁퐁퐁 */
+  D(){tone(988,0,.07,'triangle',.09);tone(1319,.07,.35,'triangle',.09)},                     /* 코인 띠링! */
+  E(){[1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.05,i<3?.25:.4,'sine',.045))},             /* 반짝 샤랄랑 */
+  F(){glide(600,1500,.12,.18,.1);glide(900,2000,.1,.22,.08,.12)},                              /* 뾰로롱 */
+  G(){[523,659,784].forEach((f,i)=>tone(f,i*.12,i<2?.3:.45,'triangle',.09))},                  /* 실로폰 딩동댕 */
+  W1(){tone(659,0,.16,'sine',.11);tone(523,.14,.28,'sine',.11)},                              /* 띠-로 */
+  W2(){glide(700,260,.22,.28,.12)},                                                            /* 뿅↓ */
+  W3(){tone(392,0,.12,'sine',.1);tone(392,.16,.2,'sine',.1)}                                   /* 음-음 */
+};
+const SND_OK='E',SND_NO='W2'; /* Jen: 맞았을 때 = E 샤랄랑(작게), 틀렸을 때 = W2 뿅 */
+function chime(){const n=Date.now();if(n-(chime._t||0)<150)return;chime._t=n;drops._t=n;SND[SND_OK]()}
+function boing(){const n=Date.now();if(n-(boing._t||0)<150)return;boing._t=n;drops._t=n;SND[SND_NO]()}
+function fanfare(){drops._t=Date.now();[523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,i*.11,i===3?.5:.2,'triangle',.11))}
 /* 뿅! 하고 올라가는 소리 (지금은 안 써요) */
 function sweep(f1,f2,dur,type='sine',vol=.15){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;const t=a.currentTime;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur+.05);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.08)}
 let STREAK=0;
@@ -673,7 +688,7 @@ const sfx={
     if(S.rec&&S.curStep){STREAK++;praise(STREAK>=3)}
     chime()},
   bad(){buddyReact(false);STREAK=0;boing()},
-  tap(){drops(.45)},  /* 같은 순간에 두 번 불려도 한 번만 나요 */
+  tap(){drops(.3)},  /* 같은 순간에 두 번 불려도 한 번만 나요 */
   win(){fanfare()},
   magic(){chime()},
   heart(){chime()}
@@ -2194,7 +2209,7 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
 /* 교재는 이름의 번호순 (예: 논픽션 100-2 → 논픽션 170-1) */
 const bookOrder=(a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ko',{numeric:true});
 let RBOOKS=[],RUNITS=[],UNLOCKS={},ROSTER={list:[],students:{},modes:{}},TEACHER=null;
-const POS_RE=/^\s*((?:n|v|adj|adv|phr|pro|pron|prep|conj|int|aux|det|num)\.(?:\s*\/\s*(?:n|v|adj|adv)\.)?)\s*(.*)$/;
+const POS_RE=/^\s*((?:n|v|adj|adv|phr|pro|pron|prep|conj|int|aux|det|num)\.(?:\s*\/\s*(?:n|v|adj|adv)\.)?|[명동형부전대접감](?:\s*\/\s*[명동형부])?(?=[\s.]))\.?\s*(.*)$/; /* '형 친절한'처럼 한글 품사도 따로 떼요 */
 function posSplit(m){const x=POS_RE.exec(m||'');return x?{pos:x[1],ko:x[2].trim()}:{pos:'',ko:String(m||'').trim()}}
 function buildRUnits(){
   RUNITS=[];
@@ -2268,7 +2283,7 @@ function rKeyboard({target,body,head,done,oneShot,peek,listen:canHear}){
     h('button',{class:'btn primary',onclick:check},'확인'));
   drawDash('');head.append(dashes,h('div',{class:'writehere'},'✏️ 여기에 써요'),inp,msg,btns);body.replaceChildren(head);setTimeout(()=>{try{inp.focus()}catch{}},50);
 }
-const meanBox=w=>h('div',{class:'meaning'},w.pos?h('span',{class:'pos'},w.pos+' '):'',w.ko);
+const meanBox=w=>h('div',{class:'meaning'},w.pos?h('span',{class:'pos'},w.pos):'',w.ko);
 
 /* 5초 모래시계: 시간 안에 못 고르면 정답 보여 주고 넘어가요 */
 function hourglass(sec,onEnd){
@@ -2298,7 +2313,7 @@ function modeRMean(u,back){
     card.replaceChildren(ctr(),W(w));await say(w.w,.8);if(dead)return;await sleep(500);if(dead)return;
     card.replaceChildren(ctr(),M(w));await sleep(1700);if(dead)return;
     card.replaceChildren(ctr(),W(w));await say(w.w,.9);if(dead)return;await sleep(250);if(dead)return;
-    const opts=shuffle([w,...distract(u,w)]).map(x=>({key:x.ko,content:[h('span',{class:'ko'},x.ko)]}));
+    const opts=shuffle([w,...distract(u,w)]).map(x=>({key:x.ko,content:[h('span',{class:'ko'},x.pos?h('span',{class:'pos'},x.pos):'',x.ko)]}));
     card.replaceChildren(ctr(),h('div',{class:'muted small'},'방금 본 단어의 뜻을 골라요'),h('div',{class:'word rword'},w.w));
     const [grid,hg]=timedOpts(opts,k=>k===w.ko,ok=>{if(ok)first++;setTimeout(()=>teach(i+1),ok?500:1300)},RMEAN_SEC);
     foot.replaceChildren(grid,hg);hg.start();
@@ -2812,7 +2827,7 @@ function qTimer(stage,grid,sec=VQ_SEC){
 /* 1단계: 단어 보고 뜻 찾기 */
 function modeVMean(u,back){
   quizLoop({u,stepId:'vmean',title:'단어 보고 뜻 찾기',items:u.words,back,render(w,body,done){
-    const opts=shuffle([w,...distract(u,w)]).map(x=>({key:x.ko,content:[h('span',{class:'ko'},x.ko)]}));
+    const opts=shuffle([w,...distract(u,w)]).map(x=>({key:x.ko,content:[h('span',{class:'ko'},x.pos?h('span',{class:'pos'},x.pos):'',x.ko)]}));
     let stop=()=>{};const grid=optionGrid(opts,k=>k===w.ko,ok=>{stop();done(ok)});
     const stage=h('div',{class:'stage'},h('div',{class:'muted small'},'영어 단어를 보고 알맞은 뜻을 골라요'),h('div',{class:'word rword flashin'},w.full||w.w),speakBtn(w.w));
     body.replaceChildren(stage,grid);stop=qTimer(stage,grid);
