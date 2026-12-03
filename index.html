@@ -2612,7 +2612,7 @@ function buildRSheet(b,units,typ,shuf,withKey){
   let ws=units.flatMap(u=>u.words);if(shuf)ws=shuffle(ws);
   /* both: 1부 뜻 보고 철자 쓰기 + 2부 영어 보고 뜻 쓰기 (같은 단어, 순서는 다시 섞어요) */
   const qs=typ==='both'?[...ws.map(w=>({w,t:'en'})),...(shuf?shuffle(ws):ws).map(w=>({w,t:'ko'}))]:ws.map((w,i)=>({w,t:typ==='mix'?(i%2?'ko':'en'):typ}));
-  const ut=units.map(u=>u.title).join(' + ');const title=`${ut} 단어 테스트`;
+  const ut=units.map(u=>u.title).join(' + ');const title=`${ut} Word Test`; /* 2026-12-03 Jen: 시험지 제목 영어로 (Day 1 Word Test) */
   const row=(q,i,ans)=>q.t==='en'
     ?`<div class="it"><b class="no">${i+1}.</b><span class="ko">${esc((q.w.pos?q.w.pos+' ':'')+q.w.ko)}</span><span class="ln">${ans?`<b class="an">${esc(q.w.w)}</b>`:''}</span></div>`
     :`<div class="it"><b class="no">${i+1}.</b><span class="wd">${esc(q.w.w)}</span><span class="ln">${ans?`<b class="an">${esc(q.w.ko)}</b>`:''}</span></div>`;
@@ -2623,7 +2623,7 @@ function buildRSheet(b,units,typ,shuf,withKey){
   const sheet=testSheet+(withKey?keySheet.replace('<div class="pg">','<div class="pg brk">'):'');
   const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&display=swap');
 body{margin:0;background:#fff;color:#111;font-family:Fredoka,Jua,"Malgun Gothic",sans-serif;font-synthesis-weight:none}
-.pg{box-sizing:border-box;width:186mm;min-height:271mm;margin:0 auto;padding:16mm 10mm 10mm;border:4px double #C9C9C9;border-radius:2mm}.brk{page-break-before:always;margin-top:6mm}
+.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:6px double #888888;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:14mm 9mm 9mm}@media print{.pg{border:0!important;min-height:0}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;border:6px double #888888;border-radius:3mm;pointer-events:none}} /* 2026-12-03 Jen: 두 줄 테두리, 마지막 장도 앞장과 같은 크기 */.brk{page-break-before:always;margin-top:6mm}
 .hd{position:relative;text-align:center;margin-bottom:0}.hd .wm{position:absolute;right:0;top:-8mm;height:20px}
 .t{font-size:21px;font-weight:700}.sub{font-size:12px;color:#444;margin-top:6px}
 .box{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border:1.2px solid #111;padding:10px 12px;font-size:13px;margin:9mm 0 6mm}
@@ -2632,7 +2632,7 @@ body{margin:0;background:#fff;color:#111;font-family:Fredoka,Jua,"Malgun Gothic"
 .no{min-width:22px}.ko{flex:0 1 auto;max-width:62%}.wd{font-weight:600}
 .ln{flex:1 1 auto;min-width:26mm;border-bottom:1.2px solid #111;min-height:24px;margin-left:6px;margin-bottom:3px;padding-left:4px}
 .an{font-weight:700;color:#C0392B}
-@page{size:A4;margin:10mm}`;
+@page{size:A4;margin:12mm 12mm 12mm 22mm} /* 2026-12-03 Jen: 왼쪽에 구멍(타공) → 왼쪽 여백 넓게, 연한 테두리 */`;
   return{sheet,css,title,testSheet,keySheet};
 }
 
@@ -3059,13 +3059,13 @@ function printReport(cls,R,rows,TL){
 <h3>온라인 시험 결과</h3><table><thead><tr><th>날짜</th><th>이름</th><th>단원</th><th>점수</th><th>결과</th><th>틀린 단어</th></tr></thead><tbody>${tests||'<tr><td colspan="6">이 기간에 본 시험이 없어요</td></tr>'}</tbody></table></div>`;
   const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&family=Gowun+Dodum&display=swap');
 body{margin:0;background:#fff;color:#111;font-family:"Gowun Dodum","Malgun Gothic",sans-serif}
-.pg{width:190mm;margin:0 auto;padding:8mm 0}
+.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:6px double #888888;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:8mm 8mm}@media print{.pg{border:0!important;min-height:0}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;border:6px double #888888;border-radius:3mm;pointer-events:none}} /* 2026-12-03 Jen: 두 줄 테두리, 마지막 장도 앞장과 같은 크기 */
 .hd{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-direction:row-reverse;border-bottom:3px solid #F39A1E;padding-bottom:8px;margin-bottom:6px}.hd img{height:46px}
 .t{font-family:Jua,sans-serif;font-size:21px}.nm{font-size:13px;margin-top:4px}
 h3{font-family:Jua,sans-serif;font-weight:400;font-size:16px;margin:14px 0 6px}
 table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #bbb;padding:4px 5px;text-align:center;vertical-align:top}th{background:#FFF1DE;font-weight:400;font-family:Jua,sans-serif}
 td.l{text-align:left}tr{break-inside:avoid}
-@page{size:A4;margin:10mm}`;
+@page{size:A4;margin:12mm 12mm 12mm 22mm} /* 2026-12-03 Jen: 왼쪽에 구멍(타공) → 왼쪽 여백 넓게, 연한 테두리 */`;
   printScreen(viewTeacher,title,sheet,css,`${cls}_${R.from}_${R.to}_결과표.html`.replace(/[^\w가-힣.+-]+/g,'_'));
 }
 
@@ -3080,7 +3080,7 @@ function buildSheet(u){
   const matchK=shuffle(ws.map(w=>w.ko));
   const sheet=`
 <div class="pg">
- <div class="hd"><img src="${LOGO_SRC}" alt="${esc(ACADEMY)}"><div><div class="t">${esc(u.book.title)} ${esc(u.title)} 단원 테스트</div><div class="nm">반 ________ 이름 ____________ 날짜 ________ 점수 ______ / ${ws.length*3}</div></div></div>
+ <div class="hd"><img src="${LOGO_SRC}" alt="${esc(ACADEMY)}"><div><div class="t">${esc(u.book.title)} ${esc(u.title)} Test</div><div class="nm">반 ______ 이름 ___________ 날짜 ______ 점수 _____ / ${ws.length*3}</div></div></div>
  <h3>A. 선생님이 읽어 주는 단어를 듣고 ${isI?'첫 글자를 쓰세요':'쓰세요'}.</h3>
  <div class="q">${ws.map((w,i)=>`<div>${i+1}. <span class="ln"></span></div>`).join('')}</div>
  <h3>B. 그림을 보고 빈칸에 알맞은 글자를 쓰세요.</h3>
@@ -3096,9 +3096,9 @@ function buildSheet(u){
 </div>`;
   const css=`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&family=Gowun+Dodum&display=swap');
 body{margin:0;background:#fff;color:#111;font-family:Fredoka,Jua,"Malgun Gothic",sans-serif;font-synthesis-weight:none}
-.pg{width:190mm;margin:0 auto;padding:10mm 0}.brk{page-break-before:always}
+.pg{box-sizing:border-box;width:176mm;min-height:272mm;margin:0 auto;border:6px double #888888;border-radius:3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:9mm 8mm}@media print{.pg{border:0!important;min-height:0}body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;border:6px double #888888;border-radius:3mm;pointer-events:none}} /* 2026-12-03 Jen: 두 줄 테두리, 마지막 장도 앞장과 같은 크기 */.brk{page-break-before:always}
 .hd{display:flex;gap:14px;align-items:center;border-bottom:3px solid #F39A1E;padding-bottom:8px;margin-bottom:6px}.hd img{height:46px}
-.t{font-family:Jua,sans-serif;font-size:22px}.nm{font-size:14px;margin-top:4px}
+.t{font-family:Jua,sans-serif;font-size:22px}.nm{font-size:14px;margin-top:4px;white-space:nowrap}
 h3{font-family:Jua,sans-serif;font-weight:400;font-size:21px;margin:22px 0 12px}
 .q{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;font-size:21px;align-items:end}
 .ln{display:inline-block;width:78%;border-bottom:2.5px solid #222;height:36px;vertical-align:bottom}
@@ -3106,14 +3106,14 @@ h3{font-family:Jua,sans-serif;font-weight:400;font-size:21px;margin:22px 0 12px}
 .wd .ch{display:inline-block;min-width:.6em;text-align:center}.wd .bl{display:inline-block;width:36px;line-height:1.15;border-bottom:3px solid #222;margin:0 5px;vertical-align:baseline}
 .mt{display:grid;grid-template-columns:1fr 1fr;gap:0 80px;font-size:21px}.mt div div{height:48px;line-height:48px}
 .mt>div:first-child{text-align:right}
-@page{size:A4;margin:10mm}`;
+@page{size:A4;margin:12mm 12mm 12mm 22mm} /* 2026-12-03 Jen: 왼쪽에 구멍(타공) → 왼쪽 여백 넓게, 연한 테두리 */`;
   return {sheet,css};
 }
 function viewPrint(u){
   const {sheet,css}=buildSheet(u);
   const frame=h('div',{class:'sheet'});
   const shadow=frame.attachShadow({mode:'open'});shadow.innerHTML=`<style>${css}.pg{width:auto}</style>${sheet}`;
-  const doc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${u.book.title} ${u.title} 테스트</title><style>${css}</style></head><body>${sheet}<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`;
+  const doc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${u.book.title} ${u.title} Test</title><style>${css}</style></head><body>${sheet}<script>window.onload=()=>setTimeout(()=>window.print(),600)<\/script></body></html>`;
   const inFrame=window.self!==window.top;
   const actions=h('div',{class:'row'},
     !inFrame?h('button',{class:'btn primary flash',onclick:()=>{const w=window.open('','_blank');if(w){w.document.write(doc);w.document.close()}else toast('팝업이 막혀 있어요')}},'인쇄하기'):null,
