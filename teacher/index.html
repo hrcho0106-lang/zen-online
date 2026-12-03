@@ -591,7 +591,7 @@ function ac(){if(sfxOff())return null;try{if(!AC)AC=new (window.AudioContext||wi
 function tone(f,t0,dur,type='sine',vol=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;const t=a.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 /* 물방울 소리 (2026-12-03 Jen: '삑' 소리 말고 물방울, 3번 '두 방울'로 모두 통일) */
 function drop(f1,f2,rise,dur,vol,t0=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';const t=a.currentTime+t0;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+rise);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
-function drops(){const n=Date.now();if(n-(drops._t||0)<120)return;drops._t=n;drop(350,900,.06,.12,.3);drop(700,1600,.04,.08,.18,.09)}
+function drops(k=1){const n=Date.now();if(n-(drops._t||0)<120)return;drops._t=n;drop(350,900,.06,.12,.3*k);drop(700,1600,.04,.08,.18*k,.09)}
 /* 뿅! 하고 올라가는 소리 (지금은 안 써요) */
 function sweep(f1,f2,dur,type='sine',vol=.15){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;const t=a.currentTime;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur+.05);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.08)}
 let STREAK=0;
@@ -608,7 +608,7 @@ const sfx={
     if(S.rec&&S.curStep){STREAK++;praise(STREAK>=3)}
     drops()},
   bad(){buddyReact(false);STREAK=0},  /* 틀렸을 때는 소리 없이 화면 반응만 */
-  tap(){drops()},  /* 같은 순간에 두 번 불려도 한 번만 나요 */
+  tap(){drops(.45)}, /* 2026-12-03 Jen: 버튼 소리 너무 커요 → 절반 정도로 */  /* 같은 순간에 두 번 불려도 한 번만 나요 */
   win(){drops()},
   magic(){drops()},
   heart(){drops()}
