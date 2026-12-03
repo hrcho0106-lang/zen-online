@@ -3075,7 +3075,8 @@ function buildSheet(u){
   const ws=u.keepOrder?u.words:shuffle(u.words);const isI=u.focus==='initial';
   const half=Math.ceil(ws.length/2);const A=ws.slice(0,half),B=ws.slice(half);
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const blankShow=w=>{const b=blankIdx(w.w,w._f||u.focus);return w.w.split('').map((c,i)=>b.includes(i)?'_':c).join(' ')};
+  /* 2026-12-03 Jen: 파닉스는 저학년이 많아요 → 글자 사이 넓게, 빈칸 밑줄 크게 */
+  const blankShow=w=>{const b=blankIdx(w.w,w._f||u.focus);return w.w.split('').map((c,i)=>b.includes(i)?'<span class="bl">&nbsp;</span>':`<span class="ch">${esc(c)}</span>`).join('')};
   const matchK=shuffle(ws.map(w=>w.ko));
   const sheet=`
 <div class="pg">
@@ -3083,7 +3084,7 @@ function buildSheet(u){
  <h3>A. 선생님이 읽어 주는 단어를 듣고 ${isI?'첫 글자를 쓰세요':'쓰세요'}.</h3>
  <div class="q">${ws.map((w,i)=>`<div>${i+1}. <span class="ln"></span></div>`).join('')}</div>
  <h3>B. 그림을 보고 빈칸에 알맞은 글자를 쓰세요.</h3>
- <div class="q">${ws.map((w,i)=>`<div>${i+1}. <span class="em">${w.em}</span> <span class="wd">${esc(blankShow(w))}</span></div>`).join('')}</div>
+ <div class="q">${ws.map((w,i)=>`<div>${i+1}. <span class="em">${w.em}</span> <span class="wd">${blankShow(w)}</span></div>`).join('')}</div>
  <h3>C. 단어와 뜻을 알맞게 연결하세요.</h3>
  <div class="mt"><div>${ws.map((w,i)=>`<div>${i+1}. <span class="wd">${esc(w.w)}</span> ●</div>`).join('')}</div><div>${matchK.map((k,i)=>`<div>● ${abc(i)}) ${esc(k)}</div>`).join('')}</div></div>
 </div>
@@ -3098,11 +3099,12 @@ body{margin:0;background:#fff;color:#111;font-family:Fredoka,Jua,"Malgun Gothic"
 .pg{width:190mm;margin:0 auto;padding:10mm 0}.brk{page-break-before:always}
 .hd{display:flex;gap:14px;align-items:center;border-bottom:3px solid #F39A1E;padding-bottom:8px;margin-bottom:6px}.hd img{height:46px}
 .t{font-family:Jua,sans-serif;font-size:22px}.nm{font-size:14px;margin-top:4px}
-h3{font-family:Jua,sans-serif;font-weight:400;font-size:17px;margin:14px 0 8px}
-.q{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;font-size:16px}
-.ln{display:inline-block;width:60%;border-bottom:1.5px solid #333;height:22px}
-.wd{font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;letter-spacing:1.5px}.em{font-size:26px}
-.mt{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;font-size:16px}.mt div div{height:32px}
+h3{font-family:Jua,sans-serif;font-weight:400;font-size:21px;margin:22px 0 12px}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;font-size:21px;align-items:end}
+.ln{display:inline-block;width:78%;border-bottom:2.5px solid #222;height:36px;vertical-align:bottom}
+.wd{font-family:Fredoka,sans-serif;font-weight:600;font-size:30px;letter-spacing:6px}.em{font-size:34px;vertical-align:middle}
+.wd .ch{display:inline-block;min-width:.6em;text-align:center}.wd .bl{display:inline-block;width:36px;line-height:1.15;border-bottom:3px solid #222;margin:0 5px;vertical-align:baseline}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:0 80px;font-size:21px}.mt div div{height:48px;line-height:48px}
 .mt>div:first-child{text-align:right}
 @page{size:A4;margin:10mm}`;
   return {sheet,css};
