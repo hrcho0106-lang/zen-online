@@ -1,5 +1,5 @@
 // Sounds Great: 앱 설치와 오프라인 열기용 서비스 워커
-var CACHE = 'sg-v3';
+var CACHE = 'sg-v4';
 var FILES = ['./', 'index.html', 'manifest.json', 'teacher/', 'teacher/index.html', 'teacher/manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
