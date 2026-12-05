@@ -405,6 +405,31 @@ body[data-app="rd"] .tile{min-width:clamp(56px,7.8vw,84px);height:clamp(60px,8.4
 .dtag .dw{font-size:.68em;color:var(--muted);white-space:nowrap}
 h1 .dtag .dd{font-size:1.15em}
 .unitlbl .dtag .dd{font-size:1.1em}
+.hwtoday{border:3px solid var(--blue);background:#F2F6FF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.hwtoday .hwt{font:800 20px var(--f-clean)}
+.hwtoday .hwfrom{font-size:13px;color:var(--muted);background:var(--bg);border-radius:10px;padding:6px 10px;font-family:var(--f-clean)}
+.hwitem{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid #DCE5FA;border-radius:12px;padding:10px 12px;font-family:var(--f-clean)}
+.hwitem.done{background:#F3FBF5;border-color:#CDEBD6}
+.hwitem .nm{font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hwitem .btn{white-space:nowrap}
+.hwtags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hwtag{display:inline-flex;align-items:center;gap:4px;border:1px solid #DCE5FA;background:#F2F6FF;border-radius:10px;padding:4px 9px;font:700 13px var(--f-clean)}
+.hwtag.k-voca{background:#FFF6EC;border-color:#F6DDBF}.hwtag.k-ph{background:#F4EEFF;border-color:#E1D4FA}.hwtag.k-rshadow,.hwtag.k-rtest{background:#EEF9F1;border-color:#CDEBD6}
+.hwtag.miss{opacity:.6;text-decoration:line-through}
+.hwtag .x{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;padding:0 2px;color:var(--muted)}
+.hwtbl td{vertical-align:top}.hwtbl tr.hwtodayrow td{background:#F2F6FF}
+.hwedit select{max-width:100%}
+.carepanel{border:2px solid #F3C5C0}
+.carebtn.on{outline:3px solid var(--ink)}
+.carebtn.c-today{background:#FFF1E2;border-color:#F6CFA0}.carebtn.c-re{background:#FDE8E6;border-color:#F3B9B2}.carebtn.c-late{background:#F2EAFE;border-color:#D9C6F7}
+.carechip{display:inline-block;border-radius:10px;padding:3px 8px;font:700 13px var(--f-clean);border:1px solid}
+.carechip.c-today{background:#FFF1E2;border-color:#F6CFA0;color:#9A4F00}.carechip.c-re{background:#FDE8E6;border-color:#F3B9B2;color:#B3261E}.carechip.c-late{background:#F2EAFE;border-color:#D9C6F7;color:#5B2EA6}
+.caretbl tr.r-re td:first-child{box-shadow:inset 5px 0 0 #E5534B}.caretbl tr.r-late td:first-child{box-shadow:inset 5px 0 0 #8E5CE6}.caretbl tr.r-today td:first-child{box-shadow:inset 5px 0 0 #F0A040}
+.caretbl td{vertical-align:top}.carechip{white-space:normal;max-width:100%}
+@media (max-width:700px){.caretbl thead,.hwtbl thead{display:none}.caretbl,.caretbl tbody,.hwtbl,.hwtbl tbody{display:block}.caretbl tr,.hwtbl tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+.caretbl td,.hwtbl td{display:block;border:0!important;padding:4px 8px}.caretbl td[data-l]::before,.hwtbl td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.caretbl tr.r-re{box-shadow:inset 5px 0 0 #E5534B}.caretbl tr.r-late{box-shadow:inset 5px 0 0 #8E5CE6}.caretbl tr.r-today{box-shadow:inset 5px 0 0 #F0A040}.caretbl tr td:first-child{box-shadow:none}.caretbl td.cempty{display:none}}
+:root[data-theme="dark"] .hwtoday,:root[data-theme="dark"] .hwtbl tr.hwtodayrow td{background:#1F2A40}
 .todaybtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:18px 20px;border-radius:18px;border:3px solid #27AE60;background:#E9F8EF;cursor:pointer;font-family:var(--f-display);font-size:22px;text-align:left}
 .todaybtn .tt{font-size:16px;color:#1E7A45}
 .tappop{animation:tapPop .48s ease-out}
@@ -1257,6 +1282,7 @@ function viewHome(){S.curStep=null;S.curUnit=null;
     h('button',{class:'btn blue flash',style:'text-align:left;padding:14px 18px',onclick:()=>{sfx.tap();viewMyLog()}},
       h('div',{style:'font-size:22px'},'📅 내 기록'),
       h('div',{class:'small',style:'font-family:var(--f-body)'},todaySummary())),
+    hwCard(),
     ...pendingReviews().map(u=>h('button',{class:'btn review-banner flash',style:'text-align:left;padding:14px 18px',onclick:()=>{sfx.tap();modeReview(u,viewHome)}},
       h('div',{style:'font-size:20px'},`✏️ 틀린 단어 다시 공부하기 · ${u.book.title} ${u.title}`),
       h('div',{class:'small'},`${unitRec(u.id).review.words.join(', ')} · 다 하면 '잘했어요'를 받아요`))),
@@ -2195,10 +2221,10 @@ async function viewTeacher(){S.curStep=null;TEACHER_QUIET=true;
       h('button',{class:'btn primary',style:'align-self:flex-start',onclick:async()=>{const n=parseInt(g.value,10),q=parseInt(rp.value,10);if(!(n>=1&&n<=100)){toast('하트는 1~100 사이 숫자를 넣어 주세요');return}
         if(!(q>=10&&q<=100)){toast('통과 점수는 10~100 사이로 넣어 주세요');return}
         await Store.setSettings({heartGoal:n,readPass:q,vocaTestDay:Number(vd.value)});toast('저장했어요')}},'설정 저장'))};
-  const TABS=[['rec','학습 기록'],['books','교재(과) 관리'],['class','반 · 학생'],['print','종이 단어시험'],['set','설정']];
+  const TABS=[['hw','📅 날짜별 숙제'],['rec','학습 기록'],['books','교재(과) 관리'],['class','반 · 학생'],['print','종이 단어시험'],['set','설정']];
   let mt=ls.get('t:tab')||'rec';const mtabs=h('div',{class:'tabs'});const pane=h('div',{class:'stack'});
   const drawMain=()=>{mtabs.replaceChildren(...TABS.map(([k,l])=>h('button',{class:'tab'+(k===mt?' on':''),'data-t':k,onclick:()=>{mt=k;ls.set('t:tab',k);drawMain()}},l)));
-    pane.replaceChildren(mt==='rec'?paneRec:mt==='books'?paneBooks():mt==='class'?paneClass():mt==='print'?panePrint():paneSet())};
+    pane.replaceChildren(mt==='hw'?paneHomework({classes,recs,RO,isDir:canAll}):mt==='rec'?paneRec:mt==='books'?paneBooks():mt==='class'?paneClass():mt==='print'?panePrint():paneSet())};
   body.replaceChildren(mtabs,pane);drawMain();drawRec();
 }
 
@@ -2529,7 +2555,7 @@ function modeRShadow(u,back,startRound){
 /* 6단계: 단어 테스트 = 뜻 보고 철자 쓰기, 통과하면 선생님이 열어 줘야 다시 */
 function modeRTest(u,back,only){
   S.t0=Date.now();
-  if(!(S.rec&&(S.rec.practice||S.rec.name===TRY_NAME))&&testLocked(S.rec,u)){ /* 체험 학생은 잠그지 않아요 */ /* 2026-12-03 Jen: 보카도 80점 넘으면 잠가요 (선생님이 '재시험 열어 주기'로 열 수 있어요) */const r=unitRec(u.id);const best=bestTest(r);
+  if(!(S.rec&&(S.rec.practice||S.rec.name===TRY_NAME))&&!(S.hwOpen&&S.hwOpen.has(u.id))&&testLocked(S.rec,u)){ /* 2026-12-05 오늘의 숙제 복습날 단어 테스트는 그날 열려요 */ /* 체험 학생은 잠그지 않아요 */ /* 2026-12-03 Jen: 보카도 80점 넘으면 잠가요 (선생님이 '재시험 열어 주기'로 열 수 있어요) */const r=unitRec(u.id);const best=bestTest(r);
     screen(back,h('div',{class:'stage'},h('div',{class:'bigscore g'},`${best}점`),h('h2',{},'통과했어요 ✓'),h('div',{class:'muted'},'다시 보고 싶으면 선생님께 열어 달라고 해요.'),u.focus==='voca'?h('div',{class:'ctrl'},h('button',{class:'btn',onclick:()=>{sfx.tap();viewVocaDay(u.vbook,u.n)}},'Day 목차로'),vNextBtn(u)):h('button',{class:'btn',onclick:back},'과 메뉴로')),
       (()=>{const t=(r.tests||[]).filter(x=>x.ans).slice(-1)[0];return t?answerSheet(u,t.ans.map(a=>({w:a[0],typed:a[1],ok:!!a[2]}))):null})());return}
   const qs=freshShuffle(only||u.words);let i=0;const results=[];const bar=h('i');const body=h('div',{class:'stack'});
@@ -2583,6 +2609,7 @@ function viewReadHome(){S.curStep=null;S.curUnit=null;
       h('div',{class:'row'},h('button',{class:'btn blue',onclick:()=>{sfx.tap();viewMyLog()}},'📅 내 기록'),
         h('button',{class:'btn'+(bal>=goal?' primary':''),onclick:()=>{sfx.tap();viewHearts()}},bal>=goal?'🎟️ 뽑기판 쿠폰!':`❤️ 하트 ${Math.min(bal,goal)} / ${goal}`))),
     h('div',{class:'muted small'},todaySummary()),
+    hwCard(),
     b?null:h('div',{class:'panel muted'},'선생님이 아직 우리 반 교재를 정하지 않았어요.'),
     h('div',{class:'ulist'},...units.map(u=>{
       const r=S.rec.units[u.id];const st=STEPS_READ;const done=st.filter(s=>s.id==='test'?(r?.tests||[]).length:r?.steps?.[s.id]?.done).length;const best=bestTest(r);const lp=lastPassTime(r);
@@ -2785,10 +2812,10 @@ function vocaPlanText(m){const cd=vocaClassDays(m);if(cd.length<3)return '';cons
 const ymdOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const monOf=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 function vWeekDays(m,mon){const cd=vocaClassDays(m);const off=new Set((m&&m.off)||[]);return cd.filter(d=>{const x=new Date(mon);x.setDate(x.getDate()+MON_FIRST.indexOf(d));return !off.has(ymdOf(x))})}
-function vocaWeekDay(m){
+function vocaWeekDay(m,at){
   if(!m||!m.start||!(Number(m.startDay)>=1))return null;
   const mon=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-  const w=Math.round((mon(parseYmd(today()))-mon(parseYmd(m.start)))/864e5/7);
+  const w=Math.round((mon(parseYmd(at||today()))-mon(parseYmd(m.start)))/864e5/7);
   if(w<0)return null;let skip=0;
   if(vocaClassDays(m).length&&(m.off||[]).length){const m0=monOf(parseYmd(m.start));for(let k=0;k<w;k++){const x=new Date(m0);x.setDate(x.getDate()+7*k);if(!vWeekDays(m,x).length)skip++}}
   return Number(m.startDay)+w-skip;
@@ -2885,10 +2912,11 @@ function viewVocaHome(){S.curStep=null;S.curUnit=null;
       h('div',{class:'row'},h('button',{class:'btn blue',onclick:()=>{sfx.tap();viewMyLog()}},'📅 내 기록'),
         h('button',{class:'btn'+(bal>=goal?' primary':''),onclick:()=>{sfx.tap();viewHearts()}},bal>=goal?'🎟️ 뽑기판 쿠폰!':`❤️ 하트 ${Math.min(bal,goal)} / ${goal}`))),
     h('div',{class:'muted small'},todaySummary()),
+    hwCard(),
     S.rec.practice?h('div',{class:'note'},'연습해 보기에서는 1·2·3회차가 모두 바로 열려요. 기록은 저장되지 않아요.'):
     b?h('div',{class:'note'},`Day 하나를 반으로 나눠요. 1회차는 앞 단어, 2회차는 뒤 단어를 연습하고 그날 바로 그 단어로 온라인 테스트를 봐요. ${vocaPlanText(m)?vocaPlanText(m)+'이에요.':vocaTestDayLabel(m)+'은 3회차(Day 전체 학습 → 페이퍼 시험) 날이에요.'}`):
       h('div',{class:'panel muted'},'선생님이 아직 우리 반 보카 교재를 정하지 않았어요.'),
-    (()=>{const tp=!S.rec.practice&&b?vTodayPlan(m):null;const tu=tp&&vUnit(b,tp.n,tp.part);if(!tu)return null;
+    (()=>{const tp=!S.rec.practice&&b&&!hwFor(S.rec.cls,today()).tasks.some(t=>t.k==='voca')?vTodayPlan(m):null; /* 오늘의 숙제 카드에 보카가 있으면 예전 '오늘 할 것' 버튼은 숨겨요 */const tu=tp&&vUnit(b,tp.n,tp.part);if(!tu)return null;
       const open=tp.part!=='t'||vocaTestOpen(m,tp.n);
       return h('button',{class:'todaybtn','data-today':tp.part,onclick:()=>{sfx.tap();open?viewVocaUnit(tu):viewVocaDay(b,tp.n)}},
         h('span',{},h('div',{class:'tt'},tp.isToday?`📌 오늘(${tp.dow}) 할 것`:`📌 이번 주에 할 것 (${tp.dow}요일)`),dayTag(tp.n,tp.part,{dow:false})),h('span',{},'시작 →'))})(),
@@ -3030,7 +3058,8 @@ function viewVPrint(){
   let bid=ls.get('t:vbook')||VBOOKS[0].id;if(!VBOOKS.some(b=>b.id===bid))bid=VBOOKS[0].id;
   const pick=new Set();const box=h('div',{class:'stack'});
   const draw=()=>{const b=VBOOKS.find(x=>x.id===bid);const us=VUNITS.filter(u=>u.vbook===b&&u.part==='t'&&u.words.length).sort((x,y)=>x.n-y.n);
-    const typ=h('select',{id:'vtyp'},h('option',{value:'both'},'철자 쓰기 + 뜻 쓰기 둘 다'),h('option',{value:'en'},'뜻 보고 영어 쓰기'),h('option',{value:'ko'},'영어 보고 뜻 쓰기'),h('option',{value:'mix'},'두 가지 섞기'));
+    /* 2026-12-05 Jen: 홀릭·문법날 페이퍼 시험은 한 장에 절반 뜻 쓰기 · 절반 철자 쓰기 (순서 섞기를 켜 두면 만들 때마다 어떤 단어가 뜻/철자인지 바뀌어요) */
+    const typ=h('select',{id:'vtyp'},h('option',{value:'mix',selected:true},'절반 뜻 쓰기 + 절반 철자 쓰기 (한 장, 기본)'),h('option',{value:'both'},'철자 쓰기 + 뜻 쓰기 둘 다 (단어마다 두 번)'),h('option',{value:'en'},'뜻 보고 영어 쓰기'),h('option',{value:'ko'},'영어 보고 뜻 쓰기'));
     const shuf=h('input',{type:'checkbox',checked:true}),key=h('input',{type:'checkbox',checked:true});
     box.replaceChildren(
       h('label',{for:'vbsel'},'교재'),h('select',{id:'vbsel',class:'bigsel',onchange:e=>{bid=e.target.value;ls.set('t:vbook',bid);pick.clear();draw()}},...VBOOKS.map(x=>h('option',{value:x.id,selected:x.id===bid?true:null},x.title))),
@@ -3047,6 +3076,199 @@ function viewVPrint(){
   };
   screen(viewTeacher,h('h1',{},'보카 Day 페이퍼 시험지'),h('p',{class:'muted',style:'margin:0'},`Day 하나를 고르면 그 Day 단어 전부로 A4 시험지를 만들어요. 반마다 그 주 셋째 수업일(홀릭·문법 날) 3회차 페이퍼 시험용이에요.`),h('div',{class:'panel stack'},box));draw();
 }
+
+/* =========================================================
+   2026-12-05 Jen: 📌 오늘의 숙제
+   - 진도는 구글 클리닉 시트 '진도표' 탭이 기준이에요 (학원 앱이 읽어서 넘겨줘요: /api/zen-plan, 연결 코드 필요).
+     시트에서 진도를 고치면 여기도 따라가요.
+   - 해석날(진도 "7과"): 7과 단어 뜻 익히기 → 본문 쉐도잉 → 단어 테스트 + 보카는 뜻 찾기 · 테스트 2단계만.
+   - 복습날("7,8과" · "7·8과" · 리뷰 · 복습): 7과 · 8과 본문 쉐도잉 + 단어 테스트만 (단어 학습 단계는 빼요,
+     통과해서 잠긴 테스트도 그날은 열려요) + 보카 그 회차.
+   - 파닉스: "Sounds Great 2권 3과" · "2권 Unit 3" → 2권 Unit 3. 보카: 반 설정 수업 요일로 Day · 회차.
+   - 선생님이 공부 앱에서 바꾼 숙제는 반 설정(modes[반].hw[날짜])에 저장되고, 시트를 고쳐도 그대로 둬요.
+   ========================================================= */
+const HW_NK=x=>String(x||'').replace(/\s+/g,'').replace(/반$/,'').toLowerCase();
+const ymdAdd=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
+let JPLAN=ls.get('jplan')||null; /* {at, from, to, rows:[{cls,date,progress,clinic}]} */
+async function jpLoad(fresh=false,from,to){
+  const key=SETTINGS.jcKey||'';if(!key)return JPLAN;
+  const t=today();from=from||ymdAdd(t,-14);to=to||ymdAdd(t,21);
+  const covered=JPLAN&&JPLAN.from<=from&&JPLAN.to>=to;
+  if(!fresh&&covered&&Date.now()-JPLAN.at<60000)return JPLAN;
+  try{const r=await fetch(`${JC_URL}/api/zen-plan?key=${encodeURIComponent(key)}&from=${from}&to=${to}${fresh?'&fresh=1':''}`);const j=await r.json();
+    if(j.ok){const keep=JPLAN&&covered?[]:(JPLAN?.rows||[]).filter(x=>x.date<from||x.date>to);
+      JPLAN={at:Date.now(),from:covered?JPLAN.from:(JPLAN&&JPLAN.from<from?JPLAN.from:from),to:covered?JPLAN.to:(JPLAN&&JPLAN.to>to?JPLAN.to:to),
+        rows:[...(covered?(JPLAN.rows||[]).filter(x=>x.date<from||x.date>to):keep),...(j.rows||[])]};ls.set('jplan',JPLAN)}
+  }catch{}
+  return JPLAN}
+function hwRow(cls,date){const rs=(JPLAN?.rows||[]).filter(r=>r.date===date&&HW_NK(r.cls)===HW_NK(cls));if(!rs.length)return null;
+  return {progress:rs.map(r=>r.progress).filter(Boolean).join('\n'),clinic:rs.map(r=>r.clinic).filter(Boolean).join('\n')}}
+/* "7과" → [7] · "7,8과" "7·8과" "7-8과" "6·5과 리뷰" → [7,8] [6,5] */
+function hwNums(s){const m=String(s||'').match(/((?:\d{1,2}\s*[,·・\-~&]\s*)*\d{1,2})\s*과/);return m?[...new Set(m[1].split(/[^\d]+/).filter(Boolean).map(Number))]:[]}
+/* 파닉스 진도 → 단원 id (b2u3). 반에 권이 정해져 있으면 "3과"만 적어도 돼요 */
+function phUnitOf(s,book){s=String(s||'');let b=null,u=null;
+  let m=s.match(/(\d)\s*권[^\d\n]{0,8}?(\d{1,2})\s*(?:과|unit)/i)||s.match(/(\d)\s*권[^\n]*?unit\s*(\d{1,2})/i);
+  if(m){b=+m[1];u=+m[2]}else if(book){m=s.match(/(?:unit\s*(\d{1,2}))|(?:(\d{1,2})\s*과)/i);if(m){b=+String(book).replace(/\D/g,'');u=+(m[1]||m[2])}}
+  if(!b||!u)return null;const id=`b${b}u${u}`;return BOOKS.some(x=>x.units.some(y=>y.id===id))?id:null}
+const vModeFor=cls=>{const m=classMode(cls);return m.app==='voca'?m:hasVAdd(cls)?{app:'voca',...m.voca}:null};
+/* 그 날짜의 보카 Day · 회차 (반 수업 요일 · 쉬는 날 따라) */
+function vPlanOn(m,date){const all=vocaClassDays(m);if(!m||all.length<2)return null;const d=parseYmd(date);
+  const wk=vocaWeekDay(m,date);if(wk==null)return null;
+  const cd=vWeekDays(m,monOf(d));const k=cd.indexOf(d.getDay());if(k<0)return null;
+  const holi=cd.length<all.length;if(k>(holi?1:2))return null;return {n:wk,part:'abt'[k]}}
+function hwAuto(cls,date,row){const m=classMode(cls);const out=[];
+  if(row&&!/휴강|휴원/.test(row.progress||'')){
+    if(m.app==='reading'&&m.book){let nums=hwNums(row.progress);if(!nums.length&&/온라인\s*앱/.test(row.clinic||''))nums=hwNums(row.clinic);
+      const rv=nums.length>1||/리뷰|복습/.test(row.progress||'');
+      if(rv){nums.forEach(n=>out.push({k:'rstep',n,s:'rshadow'}));nums.forEach(n=>out.push({k:'rstep',n,s:'test'}))}
+      else nums.forEach(n=>['rmean','rshadow','test'].forEach(st=>out.push({k:'rstep',n,s:st})));
+      out.lesson=nums.length&&!rv}
+    if((m.app||'phonics')==='phonics'){const id=phUnitOf(row.progress,m.book);if(id)out.push({k:'ph',u:id})}}
+  const vm=vModeFor(cls);if(vm&&vm.book){const vp=vPlanOn(vm,date);
+    if(vp){if(out.lesson&&vp.part!=='t')['vmean','test'].forEach(st=>out.push({k:'vstep',...vp,s:st})); /* 해석날 보카는 뜻 찾기 · 테스트만 */
+      else out.push({k:'voca',...vp})}}
+  return [...out]}
+function hwFor(cls,date){const row=hwRow(cls,date);const ov=((classMode(cls).hw)||{})[date];
+  return Array.isArray(ov)?{tasks:ov,row,edited:true}:{tasks:hwAuto(cls,date,row),row,edited:false}}
+function hwUnit(cls,t){const m=classMode(cls);
+  if(t.k==='read'||t.k==='rstep'){const b=RBOOKS.find(x=>x.id===m.book);return b?RUNITS.find(u=>u.rbook===b&&u.n===t.n)||null:null}
+  if(t.k==='ph'){for(const b of BOOKS){const u=b.units.find(x=>x.id===t.u);if(u)return u}return null}
+  if(t.k==='voca'||t.k==='vstep'){const b=vocaBookOf(cls);return b?vUnit(b,t.n,t.part)||null:null}
+  return null}
+const HW_RS={rmean:['📖','단어 뜻 익히기','영어 → 뜻 → 단어 찾기'],rblink:['📖','철자 익히기','섞인 글자 순서 맞추기'],rspell:['📖','스펠 쳐 보기','뜻 보고 철자 쓰기'],rspeak:['🗣️','따라 말하기','듣자마자 따라 말하기'],rshadow:['🎧','본문 쉐도잉','본문 듣고 따라 읽기 3번'],test:['📝','단어 테스트','뜻 보고 철자 쓰기']};
+const HW_VS={vmean:'뜻 찾기',vword:'단어 찾기',vscram:'스크램블',test:'테스트'};
+function hwLabel(cls,t){const u=hwUnit(cls,t);
+  if(t.k==='read')return {ic:'📖',nm:`리딩 ${t.n}과`,tp:u?.topic||'',sub:'단어 학습 → 본문 쉐도잉 → 단어 테스트'};
+  if(t.k==='rstep'){const R=HW_RS[t.s]||['📖',t.s,''];return {ic:R[0],nm:`${t.n}과 ${R[1]}`,tp:u?.topic||'',sub:t.s==='test'?`${R[2]} (${readPass()}점 통과)`:R[2]}}
+  if(t.k==='vstep'){const [pl]=V_PART[t.part]||[];return {ic:'🔤',nm:`보카 Day ${t.n} ${pl} ${HW_VS[t.s]||t.s}`,tp:'',sub:t.s==='test'?`${pl} 단어 온라인 테스트 (${readPass()}점 통과)`:`${pl} 단어 보고 뜻 고르기`}}
+  if(t.k==='ph'){const b=u?.book||BOOKS.find(x=>x.units.some(y=>y.id===t.u));return {ic:'🔊',nm:`${b?b.title+' ':''}${u?u.title:t.u}`,tp:'',sub:'소리 · 단어 연습 → 테스트'}}
+  if(t.k==='voca'){const [pl]=V_PART[t.part]||[];return {ic:'🔤',nm:`보카 Day ${t.n} ${pl||''}`.trim(),tp:'',sub:t.part==='t'?'Day 전체 학습 → 페이퍼 시험':`${pl} 단어 연습 → 온라인 테스트`}}
+  return {ic:'•',nm:'',tp:'',sub:''}}
+const hwPass=u=>u&&(u.focus==='reading'||u.focus==='voca')?readPass():PASS_TEST;
+/* 그 날짜(또는 그 뒤)에 했으면 완료 */
+function hwDone(rec,cls,t,date){const u=hwUnit(cls,t);if(!u||!rec)return false;const r=rec.units?.[u.id];if(!r)return false;
+  const passed=(r.tests||[]).some(x=>(x.at||'')>=date&&x.score>=hwPass(u));
+  if((t.k==='rstep'||t.k==='vstep')&&t.s!=='test')return (r.steps?.[t.s]?.at||'')>=date;
+  if(t.k==='voca'&&t.part==='t')return stepsFor(u).every(s=>(r.steps?.[s.id]?.at||'')>=date);
+  return passed}
+function hwKey(t){return t.k+':'+(t.u||t.n)+(t.part||'')+(t.s?':'+t.s:'')}
+/* 학생 화면 카드 */
+function hwGo(t,u){sfx.tap();
+  if(t.k==='read'){S.appKind='reading';viewReadUnit(u)}
+  else if(t.k==='rstep'||t.k==='vstep'){S.appKind=t.k==='vstep'?'voca':'reading';if(t.s==='test'){S.hwOpen=S.hwOpen||new Set();S.hwOpen.add(u.id)}runStep(u,t.s)}
+  else if(t.k==='ph'){S.appKind='phonics';viewUnit(u)}
+  else if(t.k==='voca'){S.appKind='voca';const m=vModeFor(S.rec.cls);(t.part!=='t'||vocaTestOpen(m,t.n))?viewVocaUnit(u):viewVocaDay(u.vbook,t.n)}}
+function hwCard(){if(!S.rec||S.rec.practice)return null;
+  const cls=S.rec.cls,d=today();const box=h('div',{class:'hwtoday',style:'display:none'});
+  const fill=()=>{const {tasks,row}=hwFor(cls,d);const T=tasks.map(t=>({t,u:hwUnit(cls,t)})).filter(x=>x.u);
+    if(!T.length){box.style.display='none';box.replaceChildren();return}
+    const done=T.filter(x=>hwDone(S.rec,cls,x.t,d)).length;
+    box.style.display='';
+    box.replaceChildren(h('div',{class:'hwt'},`📌 오늘의 숙제 · ${dateKo(d)}`),
+      row&&row.progress?h('div',{class:'hwfrom'},'📋 오늘 진도: '+row.progress.split('\n')[0]):null,
+      ...T.map(({t,u})=>{const L=hwLabel(cls,t);const ok=hwDone(S.rec,cls,t,d);
+        return h('div',{class:'hwitem'+(ok?' done':''),'data-hw':hwKey(t)},
+          h('div',{},h('div',{class:'nm'},L.ic+' '+L.nm,L.chip?h('span',{class:'dp '+(V_PART[L.chip]||[])[1]},(V_PART[L.chip]||[])[0]):null,L.tp?h('span',{class:'small muted'},' '+L.tp):null),
+            h('div',{class:'small'+(ok?'':' muted'),style:ok?'color:var(--good);font-weight:800':''},ok?'✓ 다 했어요':L.sub)),
+          h('button',{class:'btn '+(ok?'':'primary'),onclick:()=>hwGo(t,u)},ok?'다시 보기':'시작 →'))}),
+      h('div',{class:'small muted'},done>=T.length?'🎉 오늘 숙제를 다 했어요! 잘했어요!':`${T.length}개 중 ${done}개 했어요`))};
+  fill();jpLoad().then(()=>{if(box.isConnected)fill()});
+  return box}
+
+/* 선생님 화면: 📅 날짜별 숙제 (원장님은 모든 반, 선생님은 맡은 반) */
+const HW_DOW=['일','월','화','수','목','금','토'];
+function hwTaskOpts(cls){const m=classMode(cls);const o=[];
+  if(m.app==='reading'){const b=RBOOKS.find(x=>x.id===m.book);RUNITS.filter(u=>u.rbook===b).forEach(u=>{
+    o.push([JSON.stringify({k:'read',n:u.n}),`📖 ${u.n}과 전체 학습+테스트${u.topic?' · '+u.topic:''}`]);
+    STEPS_READ.forEach(st=>{const R=HW_RS[st.id];if(R)o.push([JSON.stringify({k:'rstep',n:u.n,s:st.id}),`${R[0]} ${u.n}과 ${R[1]}만`])})})}
+  if((m.app||'phonics')==='phonics')BOOKS.forEach(b=>b.units.forEach(u=>o.push([JSON.stringify({k:'ph',u:u.id}),`🔊 ${b.title} ${u.title}`])));
+  const b=vocaBookOf(cls);if(b){[...new Set(VUNITS.filter(u=>u.vbook===b).map(u=>u.n))].sort((x,y)=>x-y).forEach(n=>['a','b','t'].forEach(p=>{if(!vUnit(b,n,p))return;o.push([JSON.stringify({k:'voca',n,part:p}),`🔤 보카 Day ${n} ${V_PART[p][0]} 전체`]);if(p!=='t')['vmean','vword','vscram','test'].forEach(st=>o.push([JSON.stringify({k:'vstep',n,part:p,s:st}),`🔤 보카 Day ${n} ${V_PART[p][0]} ${HW_VS[st]}만`]))}))}
+  return o}
+/* 2026-12-05 Jen: 그날 덜 끝낸 아이 · 재시 칠 아이 · 밀린 숙제를 한눈에 (원장님 · 담임 · 클리닉 선생님 모두) */
+function hwUnitById(id){return RUNITS.find(u=>u.id===id)||VUNITS.find(u=>u.id===id)||BOOKS.flatMap(b=>b.units).find(u=>u.id===id)||null}
+function hwUnitName(u){if(!u)return '';if(u.focus==='reading')return `${u.n}과`;if(u.focus==='voca')return `보카 Day ${u.n} ${(V_PART[u.part]||[])[0]||''}`.trim();return `${u.book?.title||''} ${u.title}`.trim()}
+const HW_START='2026-12-07'; /* 오늘의 숙제를 쓰기 시작한 날: 이 전 날짜는 '밀린 숙제'로 세지 않아요 */
+function hwCare(classes,recs,RO,date){const out=[];let from=ymdAdd(date,-7);if(from<HW_START)from=HW_START;const rfrom=ymdAdd(date,-21);
+  classes.filter(c=>c!==TRY_CLS&&c!==TRY_PH).forEach(c=>{
+    const names=[...new Set([...(RO.students?.[c]||[]),...recs.filter(r=>r.cls===c).map(r=>r.name)])].filter(n=>n!==TRY_NAME);
+    const tToday=hwFor(c,date).tasks.filter(t=>hwUnit(c,t));
+    const past=[];for(let d=from;d<date;d=ymdAdd(d,1)){const T=hwFor(c,d).tasks.filter(t=>hwUnit(c,t));if(T.length)past.push([d,T])}
+    names.forEach(n=>{const r=recs.find(x=>x.cls===c&&x.name===n);
+      const today=tToday.filter(t=>!hwDone(r,c,t,date)).map(t=>hwLabel(c,t).nm);
+      const late=[];past.forEach(([d,T])=>{const miss=T.filter(t=>!hwDone(r,c,t,d)).map(t=>hwLabel(c,t).nm);if(miss.length)late.push(`${parseInt(d.slice(5,7))}/${parseInt(d.slice(8))}: ${miss.join(', ')}`)});
+      const re=[];Object.entries(r?.units||{}).forEach(([id,ur])=>{const T=(ur.tests||[]).filter(x=>(x.at||'')>=rfrom);if(!T.length)return;const u=hwUnitById(id);if(!u)return;
+        const last=T[T.length-1];if(last.score<hwPass(u)&&!T.some(x=>x.score>=hwPass(u)&&(x.time||x.at)>=(last.time||last.at)))re.push(`${hwUnitName(u)} ${last.score}점`)});
+      if(today.length||late.length||re.length)out.push({c,n,today,late,re})})});
+  return out.sort((a,b)=>(b.re.length*3+b.late.length*2+b.today.length)-(a.re.length*3+a.late.length*2+a.today.length))}
+function hwCarePanel(classes,recs,RO,date,flt,setF){const L=hwCare(classes,recs,RO,date);
+  const cnt={today:L.filter(x=>x.today.length).length,re:L.filter(x=>x.re.length).length,late:L.filter(x=>x.late.length).length};
+  const show=L.filter(x=>flt==='all'||x[flt].length);
+  const chip=(k,cls,t)=>h('button',{class:'btn sm carebtn '+cls+(flt===k?' on':''),onclick:()=>{sfx.tap();setF(flt===k?'all':k)}},t);
+  return h('div',{class:'panel stack carepanel'},
+    h('div',{class:'row',style:'justify-content:space-between;align-items:center'},h('h2',{style:'margin:0'},'🚨 챙길 아이 · '+dateKo(date)),
+      h('div',{class:'row'},chip('today','c-today',`🟠 오늘 덜 함 ${cnt.today}`),chip('re','c-re',`🔴 재시 ${cnt.re}`),chip('late','c-late',`🟣 밀림 ${cnt.late}`))),
+    show.length?h('div',{class:'tblwrap'},h('table',{class:'caretbl'},h('thead',{},h('tr',{},...['이름 · 반','🟠 오늘 덜 한 것','🔴 재시 칠 것 (통과 점수 미만)','🟣 밀린 숙제 (지난 7일)'].map(x=>h('th',{},x)))),
+      h('tbody',{},...show.map(x=>h('tr',{class:x.re.length?'r-re':x.late.length?'r-late':'r-today'},h('td',{class:'cwho'},h('b',{},x.n),' ',h('span',{class:'small muted'},x.c)),
+        ...['today','re','late'].map(k=>h('td',{class:x[k].length?'':'cempty','data-l':{today:'🟠 오늘 덜 한 것',re:'🔴 재시 칠 것',late:'🟣 밀린 숙제'}[k]},x[k].length?h('div',{class:'hwtags'},...x[k].map(t=>h('span',{class:'carechip c-'+k},t))):h('span',{class:'tmuted'},'-')))))))):
+      h('div',{class:'muted'},L.length?'이 표시에 해당하는 아이가 없어요.':'🎉 챙길 아이가 없어요. 모두 잘하고 있어요!'),
+    h('div',{class:'small muted'},'🟠 오늘 숙제 중 아직 안 한 것 · 🔴 테스트 점수가 통과 점수보다 낮고 아직 다시 통과 안 한 것 (최근 3주) · 🟣 지난 7일 숙제 중 아직 안 한 것. 버튼을 누르면 그것만 모아 봐요.'))}
+function paneHomework(ctx){const {classes,recs,RO,isDir}=ctx;
+  const box=h('div',{class:'stack'});let cls=ls.get('t:hwcls');if(cls!=='*'&&!classes.includes(cls))cls=classes.length>1?'*':classes[0];
+  let anchor=today();let editing=null;let flt='all';
+  const studentsOf=c=>[...new Set([...(RO.students?.[c]||[]),...recs.filter(r=>r.cls===c).map(r=>r.name)])].filter(n=>n!==TRY_NAME);
+  const doneCell=(c,date,tasks)=>{const T=tasks.filter(t=>hwUnit(c,t));if(!T.length)return h('span',{class:'tmuted'},'-');
+    if(date>today())return h('span',{class:'tmuted'},'아직 날짜 전');
+    const names=studentsOf(c);if(!names.length)return h('span',{class:'tmuted'},'학생 없음');
+    const ok=names.filter(n=>{const r=recs.find(x=>x.cls===c&&x.name===n);return r&&T.every(t=>hwDone(r,c,t,date))});
+    const no=names.filter(n=>!ok.includes(n));
+    return h('div',{},h('b',{style:`color:var(${ok.length===names.length?'--good':ok.length?'--ink':'--bad'})`},`${ok.length} / ${names.length}명`),no.length?h('div',{class:'small muted'},'아직: '+no.join(', ')):h('div',{class:'small',style:'color:var(--good)'},'모두 했어요 🎉'))};
+  const tagsOf=(c,tasks)=>tasks.length?h('div',{class:'hwtags'},...tasks.map(t=>{const L=hwLabel(c,t);const miss=!hwUnit(c,t);
+      return h('span',{class:'hwtag k-'+t.k+(miss?' miss':''),title:miss?'공부 앱에 이 단원이 아직 없어요':''},L.ic+' '+L.nm+(L.chip?' '+V_PART[L.chip][0]:'')+(miss?' (앱에 없음)':''))})):h('span',{class:'tmuted'},'숙제 없음');
+  const save=async(c,date,tasks)=>{const RO2=await Store.roster();const modes={...(RO2.modes||{})};const m={...(modes[c]||{app:'phonics'})};
+    const hw={...(m.hw||{})};const old=ymdAdd(today(),-60);Object.keys(hw).forEach(k=>{if(k<old)delete hw[k]});
+    if(tasks===null)delete hw[date];else hw[date]=tasks;
+    if(Object.keys(hw).length)m.hw=hw;else delete m.hw;modes[c]=m;
+    const ok=await Store.setRoster(RO2.list,RO2.students,modes);if(ok){RO.modes=modes}return ok};
+  const editor=(c,date,cur)=>{let list=[...cur];const wrap=h('div',{class:'hwedit stack'});
+    const draw=()=>{const opts=hwTaskOpts(c);const sel=h('select',{'aria-label':'숙제 고르기'},h('option',{value:''},'＋ 숙제 고르기'),...opts.map(([v,l])=>h('option',{value:v},l)));
+      sel.onchange=()=>{if(!sel.value)return;const t=JSON.parse(sel.value);if(!list.some(x=>hwKey(x)===hwKey(t)))list.push(t);sfx.tap();draw()};
+      wrap.replaceChildren(h('div',{class:'hwtags'},...list.map((t,i)=>{const L=hwLabel(c,t);return h('span',{class:'hwtag k-'+t.k},L.ic+' '+L.nm+(L.chip?' '+V_PART[L.chip][0]:''),h('button',{class:'x','aria-label':'빼기',onclick:()=>{sfx.tap();list.splice(i,1);draw()}},'×'))}),list.length?null:h('span',{class:'tmuted'},'숙제 없음 (이날은 아무것도 안 떠요)')),
+        sel,
+        h('div',{class:'row'},h('button',{class:'btn primary',onclick:async e=>{e.currentTarget.disabled=true;if(await save(c,date,list)){editing=null;draw0()}else e.currentTarget.disabled=false}},'저장'),
+          h('button',{class:'btn',onclick:async e=>{e.currentTarget.disabled=true;if(await save(c,date,null)){editing=null;draw0()}else e.currentTarget.disabled=false}},'↺ 진도표대로 (자동)'),
+          h('button',{class:'btn ghost',onclick:()=>{editing=null;draw0()}},'닫기')))};
+    draw();return wrap};
+  const hwCell=(c,date)=>{const {tasks,edited}=hwFor(c,date);const k=c+'|'+date;
+    if(editing===k)return editor(c,date,tasks);
+    return h('div',{class:'stack',style:'gap:6px'},tagsOf(c,tasks),edited?h('div',{class:'small',style:'color:var(--blue)'},'✎ 선생님이 바꾼 숙제'):null,
+      h('div',{class:'row'},h('button',{class:'btn sm',onclick:()=>{sfx.tap();editing=k;draw0()}},'✎ 바꾸기 · ＋ 더하기')))};
+  const progCell=row=>row?h('div',{},h('div',{style:'white-space:pre-line'},row.progress||'-'),row.clinic&&/온라인\s*앱/.test(row.clinic)?h('div',{class:'small muted',style:'white-space:pre-line'},'클리닉: '+row.clinic.split('\n').filter(x=>/온라인\s*앱/.test(x)).join(' / ')):null):h('span',{class:'tmuted'},'진도표에 이날 줄이 없어요');
+  const draw0=()=>{
+    const sel=h('select',{'aria-label':'반 고르기'},...(classes.length>1?[h('option',{value:'*',selected:cls==='*'?true:null},isDir?'모든 반 (하루씩)':'맡은 반 모두 (하루씩)')]:[]),...classes.map(c=>h('option',{value:c,selected:c===cls?true:null},c)));
+    sel.onchange=()=>{cls=sel.value;ls.set('t:hwcls',cls);editing=null;draw0()};
+    const all=cls==='*';const mon=ymd(monOf(parseYmd(anchor)));
+    const days=all?[anchor]:[0,1,2,3,4,5].map(i=>ymdAdd(mon,i));
+    const label=all?dateKo(anchor)+(anchor===today()?' · 오늘':''):`${parseInt(mon.slice(5,7))}/${parseInt(mon.slice(8))} ~ ${parseInt(days[5].slice(5,7))}/${parseInt(days[5].slice(8))}`;
+    const step=all?1:7;
+    const nav=h('div',{class:'row'},h('button',{class:'btn sm','aria-label':'이전',onclick:()=>{anchor=ymdAdd(anchor,-step);editing=null;load()}},'◀'),h('b',{},label),h('button',{class:'btn sm','aria-label':'다음',onclick:()=>{anchor=ymdAdd(anchor,step);editing=null;load()}},'▶'),
+      anchor!==today()?h('button',{class:'btn sm ghost',onclick:()=>{anchor=today();load()}},'오늘로'):null);
+    let rows;
+    if(all)rows=classes.filter(c=>c!==TRY_CLS&&c!==TRY_PH).map(c=>{const {tasks}=hwFor(c,anchor);return h('tr',{},h('td',{},h('button',{class:'btn sm',onclick:()=>{sfx.tap();cls=c;ls.set('t:hwcls',c);draw0()}},c)),h('td',{'data-l':'진도 (구글 시트)'},progCell(hwRow(c,anchor))),h('td',{'data-l':'공부 앱 숙제'},hwCell(c,anchor)),h('td',{'data-l':'다 한 아이'},doneCell(c,anchor,tasks)))});
+    else{const has=d=>{const {tasks,row,edited}=hwFor(cls,d);return !!(row||tasks.length||edited)};const shown=days.some(has)?days.filter(has):days.slice(0,5); /* 진도나 숙제가 있는 날만 (아무것도 없는 주는 월~금) */
+      rows=shown.map(d=>{const {tasks}=hwFor(cls,d);
+      return h('tr',{class:d===today()?'hwtodayrow':''},h('td',{},h('b',{},`${parseInt(d.slice(5,7))}/${parseInt(d.slice(8))} (${HW_DOW[parseYmd(d).getDay()]})`),d===today()?h('div',{class:'small',style:'color:var(--blue)'},'오늘'):null),h('td',{'data-l':'진도 (구글 시트)'},progCell(hwRow(cls,d))),h('td',{'data-l':'공부 앱 숙제'},hwCell(cls,d)),h('td',{'data-l':'다 한 아이'},doneCell(cls,d,tasks)))})}
+    const careD=all?anchor:days.includes(today())?today():days[days.length-1]<today()?days[days.length-1]:null; /* 챙길 아이: 오늘(또는 지난주면 그 주 마지막 날) 기준 */
+    const noKey=!SETTINGS.jcKey;
+    box.replaceChildren(h('div',{class:'panel stack'},
+      h('div',{class:'toolbar'},sel,nav,h('span',{class:'spacer'}),h('button',{class:'btn sm',onclick:async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='읽는 중…';await load(true);}},'🔄 시트 진도 다시 읽기')),
+      careD&&careD<=today()?hwCarePanel(all?classes:[cls],recs,RO,careD,flt,f=>{flt=f;draw0()}):null,
+      noKey?h('div',{class:'note'},'학원 앱 연결 코드가 필요해요. ',h('button',{class:'btn sm primary',onclick:async()=>{if(await jcLoad())load(true)}},'연결 코드 넣기')):null,
+      h('p',{class:'muted small',style:'margin:0'},'진도는 구글 시트 진도표 탭에서 그대로 가져와요 (시트에서 고치면 여기도 바뀌어요). 공부 앱 숙제는 진도의 "N과"를 보고 저절로 넣고, 여기서 바꾸거나 더할 수 있어요. 해석날(7과) = 단어 뜻 익히기 · 본문 쉐도잉 · 단어 테스트 + 보카 뜻 찾기 · 테스트, 복습날(7,8과) = 본문 쉐도잉 · 단어 테스트 + 보카 그 회차.'),
+      h('div',{class:'tblwrap'},h('table',{class:'hwtbl'},h('thead',{},h('tr',{},...[all?'반':'날짜','진도 (구글 시트)','공부 앱 숙제 (학생 화면에 떠요)','다 한 아이'].map(x=>h('th',{},x)))),h('tbody',{},...rows))),
+      JPLAN?h('div',{class:'small muted'},'시트 진도 읽은 시각 '+hhmm(JPLAN.at)):null))};
+  const load=async fresh=>{const mon=ymd(monOf(parseYmd(anchor)));await jpLoad(!!fresh,ymdAdd(mon,-7),ymdAdd(mon,13));draw0()};
+  draw0();load();
+  return box}
 
 /* 선생님: 반마다 파닉스 / 리딩 / 보카 정하기 (원장님) */
 function classModePanel(RO,vis){
@@ -3086,6 +3308,7 @@ function classModePanel(RO,vis){
     V.length?h('div',{class:'tblwrap'},h('table',{class:'mtable'},h('thead',{},h('tr',{},...['반','파닉스','리딩','보카','교재','보카 수업 요일 · 시작'].map(x=>h('th',{},x)))),tb)):h('div',{class:'muted'},'위 "반 · 학생 명단"에 반을 먼저 넣고 저장해 주세요.'),
     h('button',{class:'btn primary',style:'align-self:flex-start',onclick:async()=>{
       const miss=V.filter(c=>c!==TRY_CLS&&c!==TRY_PH&&((modes[c]?.app==='reading'||modes[c]?.app==='voca')&&!modes[c].book||(modes[c]?.voca&&!modes[c].voca.book)));if(miss.length){errPop(`${miss.join(', ')} 반의 교재를 골라 주세요`);return}
+      Object.keys(modes).forEach(c=>{const o=(RO.modes||{})[c];if(o&&o.hw&&modes[c]&&!modes[c].hw)modes[c]={...modes[c],hw:o.hw}}); /* 날짜별 숙제는 그대로 */
       if(await Store.setRoster(RO.list,RO.students,modes)){RO.modes=modes}}},'반 설정 저장'));
 }
 /* 2026-12-03 반 · 학생: 반마다 이름을 넣고 × 로 빼요. 학원 앱 명단에서 눌러서 넣을 수도 있어요 */
