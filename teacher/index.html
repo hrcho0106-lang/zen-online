@@ -1109,7 +1109,7 @@ function buddyReact(good){
 function isPhonics(){return !!(S.rec&&(classMode(S.rec.cls).app||'phonics')==='phonics')}
 function setTheme(t){document.body.dataset.app=t}
 function exitStudent(){sfx.tap();try{speechSynthesis.cancel()}catch{};stopListen();recEnd();S.curStep=null;S.rec=null;viewLogin()}
-function teacherLogout(){TEACHER=null;try{sessionStorage.removeItem('tpw')}catch{};S.curStep=null;APP_KIND==='teacher'?teacherGate():viewLogin()}
+function teacherLogout(){TEACHER=null;ls.del('tpw_keep');teacherGate.tried=true;try{sessionStorage.removeItem('tpw')}catch{};S.curStep=null;APP_KIND==='teacher'?teacherGate():viewLogin()}
 /* 위쪽에 지금 공부하는 책 · 유닛 보여 주기 */
 function unitLabel(u){if(!u)return '';
   if(u.focus==='reading'){const bt=(u.rbook&&u.rbook.title)||(u.book&&u.book.title)||'';return [bt,u.title,u.topic].filter(Boolean).join(' · ')}
@@ -1949,7 +1949,12 @@ function cornerMake(){
 /* =========================================================
    선생님 화면
    ========================================================= */
+/* 2026-12-05 Jen: 학원 앱 '📚 온라인 학습' 메뉴 안에서 열려요 (학원 앱 주소 /zen/teacher/). 그때는 이 기기에서 비밀번호를 기억해서 다시 안 물어봐요 */
+const EMBED=(()=>{try{return window.self!==window.top||/[?&]embed=1/.test(location.search)}catch{return true}})();
 async function teacherGate(){TEACHER_QUIET=true;Store.init().then(()=>Store.ping()).catch(()=>{}); // 비밀번호 치는 동안 미리 받아 두기
+  const kept=ls.get('tpw_keep');
+  if(kept&&!teacherGate.tried){teacherGate.tried=true;app.replaceChildren(h('div',{class:'muted',style:'padding:40px;text-align:center'},'들어가는 중…'));
+    const who=await Store.auth(kept);if(who){TEACHER=who;viewTeacher();return}ls.del('tpw_keep')}
 
   TEACHER=null; // 선생님 화면은 언제나 비밀번호를 넣어야 들어가요
   const pin=h('input',{type:'password',id:'pin',placeholder:'원장님 또는 선생님 비밀번호'});
@@ -1959,7 +1964,8 @@ async function teacherGate(){TEACHER_QUIET=true;Store.init().then(()=>Store.ping
     h('h1',{class:'home-title'},'젠잉글리쉬 학습 앱'),
     h('p',{class:'home-kr'},'선생님 · 원장님'),
     h('label',{for:'pin'},'비밀번호'),pin,
-    h('button',{class:'btn orange',onclick:async e=>{const bt=e.currentTarget;bt.disabled=true;bt.textContent='확인하는 중…';const who=await Store.auth(pin.value);bt.disabled=false;bt.textContent='들어가기';if(who){TEACHER=who;sfx.good();viewTeacher()}else{sfx.bad();toast('비밀번호가 달라요')}}},'들어가기'),
+    h('label',{class:'row',style:'gap:8px;justify-content:center;margin:8px 0 4px;font-size:15px'},h('input',{type:'checkbox',id:'keep',checked:EMBED?true:null}),'이 기기에서 비밀번호 기억하기'),
+    h('button',{class:'btn orange',onclick:async e=>{const bt=e.currentTarget;bt.disabled=true;bt.textContent='확인하는 중…';const who=await Store.auth(pin.value);bt.disabled=false;bt.textContent='들어가기';if(who){TEACHER=who;if(document.getElementById('keep')?.checked)ls.set('tpw_keep',pin.value);else ls.del('tpw_keep');sfx.good();viewTeacher()}else{sfx.bad();toast('비밀번호가 달라요')}}},'들어가기'),
     APP_KIND==='teacher'?h('p',{class:'home-sub',style:'margin:14px 0 0'},'선생님용 앱이에요. 학생은 학생용 앱으로 들어가요.'):h('button',{class:'btn home-tbtn',onclick:viewLogin},'← 돌아가기')),
     h('p',{class:'home-foot'},'English is Fun!')));
 }
