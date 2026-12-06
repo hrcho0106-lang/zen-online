@@ -3212,15 +3212,16 @@ function hwTaskOpts(cls){const m=classMode(cls);const o=[];
 function hwUnitById(id){return RUNITS.find(u=>u.id===id)||VUNITS.find(u=>u.id===id)||BOOKS.flatMap(b=>b.units).find(u=>u.id===id)||null}
 function hwUnitName(u){if(!u)return '';if(u.focus==='reading')return `${u.n}과`;if(u.focus==='voca')return `보카 Day ${u.n} ${(V_PART[u.part]||[])[0]||''}`.trim();return `${u.book?.title||''} ${u.title}`.trim()}
 const HW_START='2026-12-07'; /* 오늘의 숙제를 쓰기 시작한 날: 이 전 날짜는 '밀린 숙제'로 세지 않아요 */
-function hwCare(classes,recs,RO,date){const out=[];let from=ymdAdd(date,-7);if(from<HW_START)from=HW_START;const rfrom=ymdAdd(date,-21);
+function hwCare(classes,recs,RO,date){const out=[];let from=ymdAdd(date,-7);if(from<HW_START)from=HW_START;let rfrom=ymdAdd(date,-21);if(rfrom<HW_START)rfrom=HW_START; /* 2026-12-06 Jen: 12/7 전 시험은 재시로 세지 않아요 */
   classes.filter(c=>c!==TRY_CLS&&c!==TRY_PH).forEach(c=>{
+    const st=/^중\s*[1-3]/.test(c)?'2026-12-10':HW_START; /* 중학생 반은 내신 끝난 12/10(목)부터 (2026-12-06 Jen) */
     const names=[...new Set([...(RO.students?.[c]||[]),...recs.filter(r=>r.cls===c).map(r=>r.name)])].filter(n=>n!==TRY_NAME);
     const tToday=hwFor(c,date).tasks.filter(t=>hwUnit(c,t));
-    const past=[];for(let d=from;d<date;d=ymdAdd(d,1)){const T=hwFor(c,d).tasks.filter(t=>hwUnit(c,t));if(T.length)past.push([d,T])}
+    const past=[];for(let d=from<st?st:from;d<date;d=ymdAdd(d,1)){const T=hwFor(c,d).tasks.filter(t=>hwUnit(c,t));if(T.length)past.push([d,T])}
     names.forEach(n=>{const r=recs.find(x=>x.cls===c&&x.name===n);
       const today=tToday.filter(t=>!hwDone(r,c,t,date)).map(t=>hwLabel(c,t).nm);
       const late=[];past.forEach(([d,T])=>{const miss=T.filter(t=>!hwDone(r,c,t,d)).map(t=>hwLabel(c,t).nm);if(miss.length)late.push(`${parseInt(d.slice(5,7))}/${parseInt(d.slice(8))}: ${miss.join(', ')}`)});
-      const re=[];Object.entries(r?.units||{}).forEach(([id,ur])=>{const T=(ur.tests||[]).filter(x=>(x.at||'')>=rfrom);if(!T.length)return;const u=hwUnitById(id);if(!u)return;
+      const re=[];Object.entries(r?.units||{}).forEach(([id,ur])=>{const T=(ur.tests||[]).filter(x=>(x.at||'')>=rfrom&&(x.at||'')>=st);if(!T.length)return;const u=hwUnitById(id);if(!u)return;
         const last=T[T.length-1];if(last.score<hwPass(u)&&!T.some(x=>x.score>=hwPass(u)&&(x.time||x.at)>=(last.time||last.at)))re.push(`${hwUnitName(u)} ${last.score}점`)});
       if(today.length||late.length||re.length)out.push({c,n,today,late,re})})});
   return out.sort((a,b)=>(b.re.length*3+b.late.length*2+b.today.length)-(a.re.length*3+a.late.length*2+a.today.length))}
