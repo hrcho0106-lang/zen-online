@@ -14,10 +14,13 @@
 </head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="fonts/NanumSquareRoundB.woff2" as="font" type="font/woff2" crossorigin>
 <style>/* 2026-12-03 Jen: 학원 앱과 같은 글씨 (나눔스퀘어라운드: a, v가 또렷해요) */
 @font-face{font-family:"NanumSquareRound";src:url("fonts/NanumSquareRoundB.woff2") format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"NanumSquareRound";src:url("fonts/NanumSquareRoundEB.woff2") format("woff2");font-weight:800 900;font-display:swap}</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Jua&family=Gowun+Dodum&family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;600;700;800&display=swap">
+<!-- 2026-12-06 빠르게: 구글 글꼴이 화면을 막지 않게 (뒤에서 받기). 안 쓰는 글꼴(Andika·Gowun Dodum·Inter·Noto Sans KR)은 뺐어요 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Jua&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: one-column app shell, a sticky top bar, big toy-like tap targets, word stage in the center */
 :root{
@@ -1178,6 +1181,7 @@ function speakBtn(text){return h('button',{class:'speak',onclick:()=>say(text),'
 async function viewLogin(){S.curStep=null;TEACHER_QUIET=false;S.phBook=null;S.curUnit=null;
   await Store.books();await Store.roster();
   const lastApp=ls.get('lastApp');
+  {const L=ls.get('lastLogin');if(L&&L.cls&&L.name&&(ROSTER.students[L.cls]||[]).includes(L.name))preload(L.cls,L.name)} // 2026-12-06 빠르게: 지난번 학생 기록을 첫 화면에서 미리 받아 둬요
   const big=(app,title,sub,char,cls)=>h('button',{class:'btn apptile '+cls+(lastApp===app?' last':''),'data-app':app,onclick:()=>{ac();sfx.tap();ls.set('lastApp',app);viewLoginClass(app)}},
     h('span',{class:'appchar',html:char}),h('span',{class:'apptitle'},title),h('span',{class:'appsub'},sub));
   setTheme('home');
@@ -1196,7 +1200,7 @@ async function viewLogin(){S.curStep=null;TEACHER_QUIET=false;S.phBook=null;S.cu
 }
 /* 로그인 빠르게: 반·이름이 정해지면 시작하기를 누르기 전에 기록을 미리 받아 둬요 (20초) */
 const PRELOAD=new Map();
-function preload(cls,name){try{if(!cls||!name)return;const id=sid(cls,name);if(PRELOAD.has(id))return;PRELOAD.set(id,Store.load(id).catch(()=>null));setTimeout(()=>PRELOAD.delete(id),20000)}catch{}}
+function preload(cls,name){try{if(!cls||!name)return;const id=sid(cls,name);if(PRELOAD.has(id))return;PRELOAD.set(id,Store.load(id).catch(()=>null));setTimeout(()=>PRELOAD.delete(id),60000)}catch{}}
 async function viewLoginClass(appKind){
   S.curStep=null;setTheme(appKind==='phonics'?'ph':'rd');const APPN={phonics:'파닉스',reading:'리딩',voca:'보카'};
   const last=ls.get('lastLogin')||{};
@@ -1207,11 +1211,11 @@ async function viewLoginClass(appKind){
     sfx.good();ls.set('lastLogin',{cls,name});startBtn.disabled=true;startBtn.textContent='들어가는 중…'; // 누르자마자 바로 보이게
     const id=sid(cls,name);
     await Store.settings();
-    /* 2026-12-03 Jen: 들어가는 속도 느려요 → 이 기기에 기록이 있으면 1.2초만 기다리고 바로 들어가요.
-       나중에 온 시트 기록이 더 새것이면(다른 기기에서 공부) 그걸로 바꿔요 */
-    const local=ls.get('rec:'+id);const pl=PRELOAD.get(id)||Store.load(id);PRELOAD.clear();
-    let got=local?await Promise.race([pl,sleep(1200).then(()=>'__slow')]):await pl;
-    if(got==='__slow'){got=local;pl.then(srv=>{if(!srv||!S.rec||S.rec.id!==id||!(srv.updated>(local.updated||'')))return;
+    /* 2026-12-03 Jen: 들어가는 속도 느려요 → 이 기기에 기록이 있으면 바로 들어가요 (2026-12-06: 1.2초 기다리던 것도 없앴어요).
+       나중에 온 시트 기록이 더 새것이면(다른 기기에서 공부) 아직 첫 화면에 있을 때 그걸로 바꿔요 */
+    const local=ls.get('rec:'+id);const localUpd=(local&&local.updated)||'';const pl=PRELOAD.get(id)||Store.load(id);PRELOAD.clear();
+    let got=local?await Promise.race([pl,sleep(0).then(()=>'__slow')]):await pl;
+    if(got==='__slow'){got=local;pl.then(srv=>{if(!srv||!S.rec||S.rec.id!==id||!(srv.updated>localUpd)||S.curStep!=null||S.curUnit!=null)return;
       S.rec=srv;S.rec.cls=cls;S.rec.name=name;S.rec.corner=S.rec.corner||{};addLog({login:1});Store.save(S.rec);
       if(S.curStep==null&&S.curUnit==null){if(appKind==='voca')viewVocaHome();else if(classMode(cls).app==='reading')viewReadHome();else viewHome()}}).catch(()=>{})}
     S.rec=got||{id,cls,name,units:{},corner:{}};
